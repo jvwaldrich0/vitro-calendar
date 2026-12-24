@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "birthdays.h"
 #include "board.h"
 #include "tasks.h"
 
@@ -30,6 +31,7 @@ class Mirror : public QObject
     Q_PROPERTY(qreal pace READ pace CONSTANT) // of the animations, as set for the desktop: 0 is none
     Q_PROPERTY(bool holidays MEMBER m_holidays WRITE setHolidays NOTIFY extrasChanged)
     Q_PROPERTY(Tasks *tasks READ tasks CONSTANT)
+    Q_PROPERTY(Birthdays *birthdays READ birthdays CONSTANT)
     Q_PROPERTY(QString holidayPlace READ holidayPlace CONSTANT) // empty: nobody knows them here
 
 public:
@@ -44,6 +46,7 @@ public:
     qreal pace() const;
     QString holidayPlace() const;
     Tasks *tasks() { return &m_tasks; }
+    Birthdays *birthdays() { return &m_birthdays; }
     void setHolidays(bool on);
 
     // Days and hours, written as the locale does.
@@ -102,14 +105,16 @@ private:
     void place();
     void beat();
     void takeTasks();
+    void takeBirthdays();
     QDate read(const QString &day) const { return QDate::fromString(day, Qt::ISODate); }
     QLocale m_locale; // of dates and hours
     QVariantMap m_state;
     QString m_text, m_today, m_from, m_to, m_wantedFrom, m_wantedTo, m_eventText;
-    QVariantList m_events, m_taskEvents, m_all;
+    QVariantList m_events, m_taskEvents, m_birthdayEvents, m_all;
     QList<Board::Event> m_places;
     QHash<QString, QString> m_holidayNames;
     int m_stamp = 0;
     bool m_cut = false, m_holidays = true;
     Tasks m_tasks;
+    Birthdays m_birthdays;
 };

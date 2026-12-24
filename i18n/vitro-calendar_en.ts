@@ -18,6 +18,14 @@
     </message>
 </context>
 <context>
+    <name>Birthdays</name>
+    <message numerus="yes">
+        <location filename="../src/birthdays.cpp" line="78"/>
+        <source>%1 turns %n</source>
+        <translation><numerusform>%1 turns %n</numerusform><numerusform>%1 turns %n</numerusform></translation>
+    </message>
+</context>
+<context>
     <name>EventSheet</name>
     <message numerus="yes">
         <location filename="../qml/EventSheet.qml" line="287"/>
@@ -72,22 +80,22 @@
 <context>
     <name>Main</name>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="180"/>
+        <location filename="../qml/Main.qml" line="184"/>
         <source>%n day(s) of it had a change of their own, which this takes away.</source>
         <translation><numerusform>%n day of it had a change of its own, which this takes away.</numerusform><numerusform>%n days of it had a change of their own, which this takes away.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="233"/>
+        <location filename="../qml/Main.qml" line="237"/>
         <source>It has %n event(s). A copy of everything is made before.</source>
         <translation><numerusform>It has %n event. A copy of everything is made before.</numerusform><numerusform>It has %n events. A copy of everything is made before.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="240"/>
+        <location filename="../qml/Main.qml" line="244"/>
         <source>%n change(s) didn&apos;t get to the server yet, and would be lost.</source>
         <translation><numerusform>%n change didn't get to the server yet, and would be lost.</numerusform><numerusform>%n changes didn't get to the server yet, and would be lost.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="390"/>
+        <location filename="../qml/Main.qml" line="394"/>
         <source>(and %n more)</source>
         <translation><numerusform>(and %n more)</numerusform><numerusform>(and %n more)</numerusform></translation>
     </message>
@@ -95,12 +103,12 @@
 <context>
     <name>Mirror</name>
     <message numerus="yes">
-        <location filename="../src/mirror.cpp" line="255"/>
+        <location filename="../src/mirror.cpp" line="256"/>
         <source>%n day(s)</source>
         <translation><numerusform>%n day</numerusform><numerusform>%n days</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/mirror.cpp" line="255"/>
+        <location filename="../src/mirror.cpp" line="256"/>
         <source>%n week(s)</source>
         <translation><numerusform>%n week</numerusform><numerusform>%n weeks</numerusform></translation>
     </message>

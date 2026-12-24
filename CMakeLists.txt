@@ -36,7 +36,7 @@ set_source_files_properties(qml/Theme.qml qml/Say.qml PROPERTIES QT_QML_SINGLETO
 if(EXISTS ${CMAKE_SOURCE_DIR}/src/main.cpp)
 qt_add_executable(vitro-calendar src/main.cpp)
 qt_add_qml_module(vitro-calendar URI VitroCalendar
-    SOURCES src/mirror.h src/mirror.cpp src/tasks.h src/tasks.cpp src/board.h src/board.cpp src/frame.h src/frame.cpp src/mark.h src/mark.cpp
+    SOURCES src/mirror.h src/mirror.cpp src/tasks.h src/tasks.cpp src/birthdays.h src/birthdays.cpp src/board.h src/board.cpp src/frame.h src/frame.cpp src/mark.h src/mark.cpp
     QML_FILES ${QML_FILES})
 target_link_libraries(vitro-calendar PRIVATE Qt6::DBus Qt6::Quick Qt6::Svg Qt6::Widgets KF6::WindowSystem KF6::Holidays)
 qt_add_resources(vitro-calendar "icon" PREFIX "/" BASE data FILES data/icon.svg)
@@ -49,7 +49,7 @@ if(TARGET vitro-calendar)
 endif()
 if(TARGET Qt6::Test)
     enable_testing()
-    foreach(name dates store sync google board tasks)
+    foreach(name dates store sync google board tasks birthdays)
         if(EXISTS ${CMAKE_SOURCE_DIR}/tests/tst_${name}.cpp)
             qt_add_executable(tst_${name} EXCLUDE_FROM_ALL tests/tst_${name}.cpp)
             target_link_libraries(tst_${name} PRIVATE core Qt6::Test)
@@ -63,8 +63,12 @@ if(TARGET Qt6::Test)
         set_tests_properties(google PROPERTIES ENVIRONMENT AS_GOOGLE=1)
     endif()
     if(TARGET tst_board)
-        target_sources(tst_board PRIVATE src/board.h src/board.cpp src/mirror.h src/mirror.cpp src/tasks.h src/tasks.cpp)
+        target_sources(tst_board PRIVATE src/board.h src/board.cpp src/mirror.h src/mirror.cpp src/tasks.h src/tasks.cpp src/birthdays.h src/birthdays.cpp)
         target_link_libraries(tst_board PRIVATE Qt6::DBus Qt6::Gui Qt6::Qml KF6::Holidays)
+    endif()
+    if(TARGET tst_birthdays) # on a bus of its own too
+        target_sources(tst_birthdays PRIVATE src/board.h src/board.cpp src/mirror.h src/mirror.cpp src/tasks.h src/tasks.cpp src/birthdays.h src/birthdays.cpp)
+        target_link_libraries(tst_birthdays PRIVATE Qt6::DBus Qt6::Gui Qt6::Qml KF6::Holidays)
     endif()
     if(TARGET tst_tasks) # on a bus of its own: the one of the session has the tasks of the person
         target_sources(tst_tasks PRIVATE src/tasks.h src/tasks.cpp)

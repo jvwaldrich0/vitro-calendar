@@ -14,10 +14,12 @@ Item {
             const its = all.filter(c => c.account === account.id && c.kind !== "local");
             out.push({ head: account.name, account: account }, ...its);
         }
-        if (mirror.holidayPlace || mirror.tasks.state)
+        if (mirror.holidayPlace || mirror.birthdays.there || mirror.tasks.state)
             out.push({ head: qsTr("Also show") });
         if (mirror.holidayPlace)
             out.push({ extra: "holidays", name: qsTr("Holidays"), note: mirror.holidayPlace, color: "" + Theme.danger, hidden: !mirror.holidays });
+        if (mirror.birthdays.there)
+            out.push({ extra: "birthdays", name: qsTr("Birthdays"), note: "Vitro Contacts", color: "#ec4899", hidden: !mirror.birthdays.shown });
         if (mirror.tasks.state)
             out.push({ extra: "tasks", name: qsTr("Tasks"), note: "Vitro Tasks", color: "" + Theme.good, hidden: !mirror.tasks.shown });
         const some = mirror.tasks.undated;
@@ -27,7 +29,7 @@ Item {
     }
     function toggle(row) {
         if (row.extra)
-            row.extra === "tasks" ? mirror.tasks.shown = row.hidden : mirror.holidays = row.hidden;
+            row.extra !== "holidays" ? mirror[row.extra].shown = row.hidden : mirror.holidays = row.hidden;
         else
             mirror.tell("SaveCalendar", { id: row.id, hidden: !row.hidden });
     }

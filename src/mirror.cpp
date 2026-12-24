@@ -61,6 +61,7 @@ Mirror::Mirror(QObject *parent)
     connect(watcher, &QDBusServiceWatcher::serviceRegistered, this, &Mirror::refresh);
     connect(&m_tasks, &Tasks::changed, this, &Mirror::takeTasks);
     connect(&m_tasks, &Tasks::failed, this, &Mirror::failed);
+    connect(&m_birthdays, &Birthdays::changed, this, &Mirror::takeBirthdays);
     beat();
 }
 
@@ -342,12 +343,21 @@ void Mirror::takeTasks()
     }
 }
 
+void Mirror::takeBirthdays()
+{
+    if (const QVariantList now = m_birthdays.dated(); now != m_birthdayEvents) {
+        m_birthdayEvents = now;
+        place();
+    }
+}
+
 void Mirror::load(const QString &from, const QString &to)
 {
     if (!m_wantedFrom.isEmpty() && from >= m_wantedFrom && to <= m_wantedTo && apart(m_wantedFrom, from) >= 7 && apart(to, m_wantedTo) >= 7)
         return; // it is here, with something around it
     m_wantedFrom = shift(from, -45);
     m_wantedTo = shift(to, 45);
+    m_birthdays.load(m_wantedFrom, m_wantedTo);
     reload();
 }
 
@@ -371,7 +381,7 @@ void Mirror::reload()
 
 void Mirror::place()
 {
-    m_all = m_events + m_taskEvents;
+    m_all = m_events + m_birthdayEvents + m_taskEvents;
     m_places.clear();
     m_places.reserve(m_all.size());
     for (const QVariant &one : std::as_const(m_all)) {

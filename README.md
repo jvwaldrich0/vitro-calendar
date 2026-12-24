@@ -24,7 +24,7 @@ Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro). It works with
 - **Read-only calendars** from an `.ics` address, like the ones for holidays, or for a team.
 - **Reminders** with this window closed too, with *Join* for online meetings and *Remind in 10 minutes*.
 - **Undo** for every change, with `Ctrl+Z`.
-- Holidays of your country, search, time zones, import and export.
+- Holidays of your country, the birthdays of [Vitro Contacts](https://github.com/jvwaldrich0/vitro-contacts), search, time zones, import and export.
 - 12 or 24 hours and the first day of the week as your system has them.
 - **Any width**: a narrow window has everything too.
 
@@ -164,7 +164,7 @@ Early, and developed on one machine: Arch Linux, Plasma 6.7, Qt 6.12.
 - Tested on X11 and on Wayland (KWin), in virtual screens.
 - Not tried: **a real Google account, and the servers of Nextcloud, Fastmail and iCloud**, KWallet with a real login, a real graphics card, a screen reader.
 
-The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target tst_dates tst_store tst_sync tst_google tst_board tst_tasks && ctest --test-dir build`. They show nothing and stay on this computer. The one of the tasks needs the service of Vitro Tasks, in `VITRO_TASKSD=/path/to/vitro-tasksd`, and is skipped without it.
+The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target tst_dates tst_store tst_sync tst_google tst_board tst_birthdays tst_tasks && ctest --test-dir build`. They show nothing and stay on this computer. The one of the tasks needs the service of Vitro Tasks, in `VITRO_TASKSD=/path/to/vitro-tasksd`, and is skipped without it.
 
 ## License
 

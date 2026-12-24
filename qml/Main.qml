@@ -57,9 +57,11 @@ Window {
         property alias view: window.view
         property alias holidays: extras.holidays
         property alias tasks: extras.tasks
+        property alias birthdays: extras.birthdays
     }
-    QtObject { id: extras; property bool holidays: true; property bool tasks: true; onHolidaysChanged: window.mirror.holidays = holidays; onTasksChanged: window.mirror.tasks.shown = tasks }
+    QtObject { id: extras; property bool holidays: true; property bool tasks: true; property bool birthdays: true; onHolidaysChanged: window.mirror.holidays = holidays; onTasksChanged: window.mirror.tasks.shown = tasks; onBirthdaysChanged: window.mirror.birthdays.shown = birthdays }
     Connections { target: window.mirror; function onExtrasChanged() { extras.holidays = window.mirror.holidays; } }
+    Connections { target: window.mirror.birthdays; function onChanged() { extras.birthdays = window.mirror.birthdays.shown; } }
     Connections { target: window.mirror.tasks; function onChanged() { extras.tasks = window.mirror.tasks.shown; } }
 
     function come(id, key) {
@@ -101,7 +103,7 @@ Window {
             step.restart();
     }
     function turn(by) { go(view === "month" ? mirror.shift(day, 0, by) : mirror.shift(day, by * (view === "agenda" ? 7 : beside))); }
-    function color(event) { return event.task ? event.color ?? Theme.dim : (state.calendars ?? []).find(c => c.id === event.calendar)?.color ?? Theme.accent; }
+    function color(event) { return event.task || event.person ? event.color ?? Theme.dim : (state.calendars ?? []).find(c => c.id === event.calendar)?.color ?? Theme.accent; }
     function menu(all, at) { picker.show(all, -1, i => all[i].act(), at); }
     function ask(title, text, answers, glyph) { question.ask(title, text, answers, glyph); }
 
@@ -109,6 +111,8 @@ Window {
     function look(one) {
         if (one.task)
             return task.show(one);
+        if (one.person)
+            return mirror.birthdays.open(one.person);
         mirror.act("Event", [one.id, one.key], full => { full.id ? event.show(full) : toast(qsTr("This event isn't there any more."), "error"); });
     }
     function create(on, from, to, title) { // minutes; without them the next whole hour, or 9:00 of another day
@@ -240,7 +244,7 @@ Window {
         ask(qsTr("Take %1 away").arg(Say.name(one.name)), (one.unsent ? qsTr("%n change(s) didn't get to the server yet, and would be lost.", "", one.unsent) + " " : "") + (one.kind === "google" ? qsTr("Its events leave this computer, and the permission is given back to Google. In your account there nothing changes. Another program with the same client ID has to sign in again.") : qsTr("Its events and its password leave this computer. On the server nothing changes.")), [{ name: qsTr("Take it away"), glyph: "delete", danger: true, act: () => mirror.act("RemoveAccount", [one.id]) }], one.unsent ? "warning" : "delete");
     }
 
-    Component.onCompleted: { Theme.pace = mirror.pace; Say.mirror = mirror; mirror.holidays = extras.holidays; mirror.tasks.shown = extras.tasks; mirror.tasks.refresh(); need(); tick(); }
+    Component.onCompleted: { Theme.pace = mirror.pace; Say.mirror = mirror; mirror.holidays = extras.holidays; mirror.tasks.shown = extras.tasks; mirror.birthdays.shown = extras.birthdays; mirror.tasks.refresh(); need(); tick(); }
     Connections { target: window.mirror; function onFailed(text) { window.writing = false; window.toast(text, "error"); } function onDayChanged() { window.tick(); } }
     Frame { id: frame; window: window; radius: 12 }
 
