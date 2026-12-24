@@ -1035,7 +1035,9 @@ void Sync::setPassword(const QString &id, const QString &password, const std::fu
 bool Sync::remove(const QString &id)
 {
     const Account *account = m_store->account(id);
-    const bool google = account && account->kind == "google"_L1;
+    if (!account) // without a name it would take away what is only on this computer
+        return true;
+    const bool google = account->kind == "google"_L1;
     m_store->begin();
     m_store->dropAccount(id);
     m_store->setMeta(u"synced/"_s + id, {});

@@ -616,6 +616,19 @@ private Q_SLOTS:
         QVERIFY(month > 200);
     }
 
+    void manyNotices() // the oldest ones go away
+    {
+        Desk desk;
+        desk.store->begin();
+        for (int i = 0; i < 300; ++i)
+            desk.store->notice(u"kept"_s, {{u"title"_s, QString(40, u'x') + QString::number(i)}}, i);
+        QVERIFY(desk.store->commit());
+        QCOMPARE(desk.store->notices().size(), 100);
+        desk.open();
+        QCOMPARE(desk.store->notices().size(), 100);
+        QCOMPARE(desk.store->notices().first().at, 299);
+    }
+
     void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
 };
 

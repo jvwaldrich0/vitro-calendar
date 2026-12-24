@@ -620,6 +620,8 @@ private Q_SLOTS:
         QCOMPARE(desk.secrets.all.size(), 0);
         QCOMPARE(desk.store->folders().size(), 1);
         QCOMPARE(desk.sync->next(), 0);
+        QVERIFY(desk.sync->remove({})); // no account: what is only here stays
+        QCOMPARE(desk.store->folders().size(), 1);
     }
 
     void whereThePasswordGoes()

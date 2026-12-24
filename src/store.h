@@ -60,11 +60,11 @@ public:
     void backup(const QDate &today);
     bool snapshot(const QString &name); // before something big
 
-    QList<Folder> folders() const { return m_folders; }
+    QList<Folder> folders() const { return m_small.folders; }
     const Folder *folder(const QString &id) const;
     void save(const Folder &folder);
     void dropFolder(const QString &id); // with everything in it
-    QList<Account> accounts() const { return m_accounts; }
+    QList<Account> accounts() const { return m_small.accounts; }
     const Account *account(const QString &id) const;
     void save(const Account &account);
     void dropAccount(const QString &id);
@@ -90,7 +90,7 @@ public:
     QList<qint64> all(const QString &folder) const;
     std::shared_ptr<const Series> series(qint64 id) const; // null when there is none
 
-    QString meta(const QString &key) const { return m_meta.value(key); }
+    QString meta(const QString &key) const { return m_small.meta.value(key); }
     void setMeta(const QString &key, const QString &value);
 
     struct Reminder {
@@ -109,9 +109,9 @@ public:
         QJsonObject what;
         qint64 at = 0;
     };
-    QList<Notice> notices() const { return m_notices; }
+    QList<Notice> notices() const { return m_small.notices; }
     void notice(const QString &kind, const QJsonObject &what, qint64 at); // one of each kind and name
-    void dropNotice(const QString &id);
+    void dropNotice(QString id); // not a reference: it can be the one of the list that it is taken from
 
 Q_SIGNALS:
     void itemsChanged(const QList<qint64> &ids);
@@ -135,10 +135,12 @@ private:
     bool m_failed = false, m_hasTwin = false;
     QList<QPair<QString, QVariantList>> m_done; // of this change, for the twin
     QList<qint64> m_touched;
-    QList<Folder> m_folders;
-    QList<Account> m_accounts;
-    QList<Notice> m_notices;
-    QHash<QString, QString> m_meta;
+    struct Small { // what is always in memory
+        QList<Folder> folders;
+        QList<Account> accounts;
+        QList<Notice> notices;
+        QHash<QString, QString> meta;
+    } m_small, m_before; // before the change that is being made
     mutable QHash<qint64, QString> m_folderOf; // an event stays in its calendar
     mutable QCache<qint64, std::shared_ptr<const Series>> m_series;
 };

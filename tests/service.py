@@ -244,6 +244,11 @@ time.sleep(5)
 after = ticks(one)
 assert after == before, f"it works while there is nothing to do: {before} {after}"
 
+# killed when it had only begun to write
+kill(one)
+(kept.parent / "calendar.db-journal").touch()
+one = start()
+
 # a disk where nothing can be written: it says no and nothing changes
 before = events("2027-03-01", "2027-03-31")
 os.chmod(kept.parent, 0o500)

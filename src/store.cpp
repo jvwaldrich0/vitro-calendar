@@ -9,6 +9,7 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QUuid>
+#include <cstdlib>
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -215,6 +216,8 @@ Store::Opened Store::open(const QDate &today, qint64 now)
         }
     }
     QFile::setPermissions(m_file, QFile::ReadOwner | QFile::WriteOwner);
+    for (const QString &path : {m_file, twin}) // one that was only begun when the service was killed. It was read already, so nothing in it is needed
+        QFile::remove(path + u"-journal"_s);
     readSmall();
     // the twin is a change behind when it ended in between
     m_hasTwin = good(twin, m_twin);
@@ -257,7 +260,7 @@ void Store::backup(const QDate &today)
 {
     QDir folder(m_dir + u"/backups"_s);
     const QString path = folder.filePath(today.toString(Qt::ISODate) + u".db"_s);
-    if (m_depth || QFile::exists(path) || (m_accounts.isEmpty() && count({}) == 0) || !copyTo(path))
+    if (m_depth || QFile::exists(path) || (m_small.accounts.isEmpty() && count({}) == 0) || !copyTo(path))
         return;
     const QStringList names = folder.entryList({DayName}, QDir::Files, QDir::Name | QDir::Reversed);
     for (const QString &old : names.mid(Copies))
@@ -290,8 +293,11 @@ QSqlQuery Store::ask(const QString &sql, const QVariantList &values) const
     query.prepare(sql);
     for (const QVariant &value : values)
         query.addBindValue(value);
-    if (!query.exec())
+    if (!query.exec()) {
+        // nothing may be decided with what couldn't be read: the next start looks at the files and their copies
         qWarning("The calendar couldn't be read: %s", qPrintable(query.lastError().databaseText()));
+        std::_Exit(1);
+    }
     return query;
 }
 
@@ -313,6 +319,7 @@ void Store::begin()
 {
     if (m_depth++)
         return;
+    m_before = m_small;
     m_problem.clear();
     m_done.clear();
     m_touched.clear();
@@ -328,7 +335,7 @@ bool Store::commit()
         --m_depth;
         return !m_failed;
     }
-    m_meta.insert(u"count"_s, QString::number(meta(u"count"_s).toLongLong() + 1));
+    m_small.meta.insert(u"count"_s, QString::number(meta(u"count"_s).toLongLong() + 1));
     for (const QString &key : {u"count"_s, u"rev"_s, u"lastItem"_s})
         run(u"INSERT OR REPLACE INTO meta VALUES(?,?)"_s, {key, meta(key)});
     QSqlDatabase db = QSqlDatabase::database(m_name);
@@ -371,40 +378,37 @@ void Store::rollback()
         m_series.remove(id);
     m_touched.clear();
     m_done.clear();
-    readSmall();
+    m_small = m_before; // and not from the file, which may be what fails
 }
 
 void Store::readSmall()
 {
-    m_folders.clear();
-    m_accounts.clear();
-    m_notices.clear();
-    m_meta.clear();
+    m_small = {};
     const auto object = [](const QVariant &json) { return QJsonDocument::fromJson(json.toString().toUtf8()).object(); };
     for (QSqlQuery q = ask(u"SELECT id, account, name, color, kind, href, readonly, hidden, token, tag, state, doubt FROM folders ORDER BY place, rowid"_s); q.next();)
-        m_folders << Folder{q.value(0).toString(), q.value(1).toString(), q.value(2).toString(), q.value(3).toString(), q.value(4).toString(), q.value(5).toString(), q.value(6).toBool(), q.value(7).toBool(), q.value(8).toString(), q.value(9).toString(), q.value(10).toString(), object(q.value(11))};
+        m_small.folders << Folder{q.value(0).toString(), q.value(1).toString(), q.value(2).toString(), q.value(3).toString(), q.value(4).toString(), q.value(5).toString(), q.value(6).toBool(), q.value(7).toBool(), q.value(8).toString(), q.value(9).toString(), q.value(10).toString(), object(q.value(11))};
     for (QSqlQuery q = ask(u"SELECT id, kind, name, url, user, home, plain, mark FROM accounts ORDER BY place, rowid"_s); q.next();)
-        m_accounts << Account{q.value(0).toString(), q.value(1).toString(), q.value(2).toString(), q.value(3).toString(), q.value(4).toString(), q.value(5).toString(), q.value(6).toBool(), q.value(7).toByteArray()};
+        m_small.accounts << Account{q.value(0).toString(), q.value(1).toString(), q.value(2).toString(), q.value(3).toString(), q.value(4).toString(), q.value(5).toString(), q.value(6).toBool(), q.value(7).toByteArray()};
     for (QSqlQuery q = ask(u"SELECT id, kind, what, at FROM notices ORDER BY at DESC, rowid DESC"_s); q.next();)
-        m_notices << Notice{q.value(0).toString(), q.value(1).toString(), object(q.value(2)), q.value(3).toLongLong()};
+        m_small.notices << Notice{q.value(0).toString(), q.value(1).toString(), object(q.value(2)), q.value(3).toLongLong()};
     for (QSqlQuery q = ask(u"SELECT key, value FROM meta"_s); q.next();)
-        m_meta.insert(q.value(0).toString(), q.value(1).toString());
+        m_small.meta.insert(q.value(0).toString(), q.value(1).toString());
 }
 
 const Folder *Store::folder(const QString &id) const
 {
-    const auto it = std::find_if(m_folders.begin(), m_folders.end(), [&](const Folder &one) { return one.id == id; });
-    return it == m_folders.end() ? nullptr : &*it;
+    const auto it = std::find_if(m_small.folders.begin(), m_small.folders.end(), [&](const Folder &one) { return one.id == id; });
+    return it == m_small.folders.end() ? nullptr : &*it;
 }
 
 void Store::save(const Folder &f)
 {
-    const auto it = std::find_if(m_folders.begin(), m_folders.end(), [&](const Folder &one) { return one.id == f.id; });
-    const int place = int(it - m_folders.begin());
-    if (it != m_folders.end() && it->hidden != f.hidden)
+    const auto it = std::find_if(m_small.folders.begin(), m_small.folders.end(), [&](const Folder &one) { return one.id == f.id; });
+    const int place = int(it - m_small.folders.begin());
+    if (it != m_small.folders.end() && it->hidden != f.hidden)
         for (QSqlQuery q = ask(u"SELECT id FROM items WHERE folder = ? AND late IS NOT NULL"_s, {f.id}); q.next();)
             m_touched << q.value(0).toLongLong(); // its reminders come or go
-    it != m_folders.end() ? void(*it = f) : void(m_folders << f);
+    it != m_small.folders.end() ? void(*it = f) : void(m_small.folders << f);
     run(u"INSERT OR REPLACE INTO folders VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)"_s, {f.id, f.account, f.name, f.color, f.kind, f.href, f.readOnly, f.hidden, f.token, f.tag, f.state, f.doubt.isEmpty() ? QString() : QString::fromUtf8(QJsonDocument(f.doubt).toJson(QJsonDocument::Compact)), place});
 }
 
@@ -417,31 +421,31 @@ void Store::dropFolder(const QString &id)
     run(u"DELETE FROM reminders WHERE item IN (SELECT id FROM items WHERE folder = ?)"_s, {id});
     run(u"DELETE FROM items WHERE folder = ?"_s, {id});
     run(u"DELETE FROM folders WHERE id = ?"_s, {id});
-    m_folders.removeIf([&](const Folder &one) { return one.id == id; });
+    m_small.folders.removeIf([&](const Folder &one) { return one.id == id; });
 }
 
 const Account *Store::account(const QString &id) const
 {
-    const auto it = std::find_if(m_accounts.begin(), m_accounts.end(), [&](const Account &one) { return one.id == id; });
-    return it == m_accounts.end() ? nullptr : &*it;
+    const auto it = std::find_if(m_small.accounts.begin(), m_small.accounts.end(), [&](const Account &one) { return one.id == id; });
+    return it == m_small.accounts.end() ? nullptr : &*it;
 }
 
 void Store::save(const Account &a)
 {
-    const auto it = std::find_if(m_accounts.begin(), m_accounts.end(), [&](const Account &one) { return one.id == a.id; });
-    const int place = int(it - m_accounts.begin());
-    it != m_accounts.end() ? void(*it = a) : void(m_accounts << a);
+    const auto it = std::find_if(m_small.accounts.begin(), m_small.accounts.end(), [&](const Account &one) { return one.id == a.id; });
+    const int place = int(it - m_small.accounts.begin());
+    it != m_small.accounts.end() ? void(*it = a) : void(m_small.accounts << a);
     run(u"INSERT OR REPLACE INTO accounts VALUES(?,?,?,?,?,?,?,?,?)"_s, {a.id, a.kind, a.name, a.url, a.user, a.home, a.plain, a.mark, place});
 }
 
 void Store::dropAccount(const QString &id)
 {
-    const QList<Folder> folders = m_folders;
+    const QList<Folder> folders = m_small.folders;
     for (const Folder &one : folders)
         if (one.account == id)
             dropFolder(one.id);
     run(u"DELETE FROM accounts WHERE id = ?"_s, {id});
-    m_accounts.removeIf([&](const Account &one) { return one.id == id; });
+    m_small.accounts.removeIf([&](const Account &one) { return one.id == id; });
 }
 
 // ---- Events
@@ -532,7 +536,7 @@ qint64 Store::add(Item item)
 {
     QSqlQuery q = ask(u"SELECT max(id) FROM items"_s);
     item.id = qMax(q.next() ? q.value(0).toLongLong() : 0, meta(u"lastItem"_s).toLongLong()) + 1; // never again the number of one that is gone
-    m_meta.insert(u"lastItem"_s, QString::number(item.id)); // written with the rest
+    m_small.meta.insert(u"lastItem"_s, QString::number(item.id)); // written with the rest
     write(item);
     return item.id;
 }
@@ -564,7 +568,7 @@ void Store::write(const Item &item)
         m_series.remove(item.id);
     }
     const qint64 rev = meta(u"rev"_s).toLongLong() + 1;
-    m_meta.insert(u"rev"_s, QString::number(rev));
+    m_small.meta.insert(u"rev"_s, QString::number(rev));
     // an empty QByteArray would be NULL
     const auto blob = [](const QByteArray &bytes) { return bytes.isNull() ? QByteArray("") : bytes; };
     const auto text = [](const QString &value) { return value.isNull() ? u""_s : value; };
@@ -633,9 +637,9 @@ std::shared_ptr<const Series> Store::series(qint64 id) const
 
 void Store::setMeta(const QString &key, const QString &value)
 {
-    if (m_meta.value(key) == value)
+    if (m_small.meta.value(key) == value)
         return;
-    m_meta.insert(key, value);
+    m_small.meta.insert(key, value);
     run(u"INSERT OR REPLACE INTO meta VALUES(?,?)"_s, {key, value});
 }
 
@@ -660,18 +664,18 @@ void Store::forget(qint64 before)
 void Store::notice(const QString &kind, const QJsonObject &what, qint64 at)
 {
     const Notice one{QUuid::createUuid().toString(QUuid::Id128).left(12), kind, what, at};
-    const QList<Notice> old = m_notices;
+    const QList<Notice> old = m_small.notices;
     for (const Notice &other : old)
         if (other.kind == kind && other.what == what)
             dropNotice(other.id);
-    while (m_notices.size() >= MostNotices)
-        dropNotice(m_notices.last().id);
-    m_notices.prepend(one);
+    while (m_small.notices.size() >= MostNotices)
+        dropNotice(m_small.notices.last().id);
+    m_small.notices.prepend(one);
     run(u"INSERT INTO notices VALUES(?,?,?,?)"_s, {one.id, kind, QString::fromUtf8(QJsonDocument(what).toJson(QJsonDocument::Compact)), at});
 }
 
-void Store::dropNotice(const QString &id)
+void Store::dropNotice(QString id)
 {
-    m_notices.removeIf([&](const Notice &one) { return one.id == id; });
+    m_small.notices.removeIf([&](const Notice &one) { return one.id == id; });
     run(u"DELETE FROM notices WHERE id = ?"_s, {id});
 }
