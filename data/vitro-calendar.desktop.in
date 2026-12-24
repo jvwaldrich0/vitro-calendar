@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Vitro Calendar
+Name[es]=Vitro Calendar
+Name[pt]=Vitro Calendar
+GenericName=Calendar
+GenericName[es]=Calendario
+GenericName[pt]=Calendário
+Comment=Events of your own calendars and of your accounts, with reminders
+Comment[es]=Eventos de tus calendarios y de tus cuentas, con recordatorios
+Comment[pt]=Eventos dos seus calendários e das suas contas, com lembretes
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-calendar
+Icon=@APP_ID@
+Terminal=false
+StartupNotify=true
+StartupWMClass=vitro-calendar
+Categories=Qt;KDE;Office;Calendar;
+Keywords=calendar;events;agenda;caldav;ics;reminder;vitro;calendário;evento;lembrete;compromisso;calendario;recordatorio;cita;

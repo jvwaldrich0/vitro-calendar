@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=@APP_ID@.Window
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-calendar
