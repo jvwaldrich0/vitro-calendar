@@ -85,7 +85,7 @@ It opens no port and needs no key, but what the assistant reads goes to whoever 
 
 ### Dynamic Island
 
-[Dynamic Island](https://github.com/jvwaldrich0/dynamic-island) shows these events beside its own, in its calendar and next events, each of them once, and the reminders appear there. A Google account that is signed in here isn't read a second time by the island. This is in [a pull request](https://github.com/jvwaldrich0/dynamic-island/pull/@PR@), not in a release yet.
+[Dynamic Island](https://github.com/jvwaldrich0/dynamic-island) shows these events beside its own, in its calendar and next events, each of them once, and the reminders appear there. A Google account that is signed in here isn't read a second time by the island. This is in [a pull request](https://github.com/jvwaldrich0/dynamic-island/pull/56), not in a release yet.
 
 ## How light
 
