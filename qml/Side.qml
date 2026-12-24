@@ -14,17 +14,20 @@ Item {
             const its = all.filter(c => c.account === account.id && c.kind !== "local");
             out.push({ head: account.name, account: account }, ...its);
         }
-        if (mirror.holidayPlace || mirror.hasTasks)
+        if (mirror.holidayPlace || mirror.tasks.state)
             out.push({ head: qsTr("Also show") });
         if (mirror.holidayPlace)
             out.push({ extra: "holidays", name: qsTr("Holidays"), note: mirror.holidayPlace, color: "" + Theme.danger, hidden: !mirror.holidays });
-        if (mirror.hasTasks)
-            out.push({ extra: "tasks", name: qsTr("Tasks"), color: "" + Theme.good, hidden: !mirror.tasks });
+        if (mirror.tasks.state)
+            out.push({ extra: "tasks", name: qsTr("Tasks"), note: "Vitro Tasks", color: "" + Theme.good, hidden: !mirror.tasks.shown });
+        const some = mirror.tasks.undated;
+        if (some.length)
+            out.push({ head: qsTr("Tasks for some day") }, ...some);
         return out;
     }
     function toggle(row) {
         if (row.extra)
-            row.extra === "tasks" ? mirror.tasks = row.hidden : mirror.holidays = row.hidden;
+            row.extra === "tasks" ? mirror.tasks.shown = row.hidden : mirror.holidays = row.hidden;
         else
             mirror.tell("SaveCalendar", { id: row.id, hidden: !row.hidden });
     }
@@ -40,22 +43,24 @@ Item {
             id: row
             required property var modelData
             readonly property bool head: modelData.head !== undefined
+            readonly property bool task: !!modelData.task
             readonly property string trouble: head && modelData.account && ["error", "password", "offline"].includes(modelData.account.state) ? modelData.account.state : ""
             width: list.width
             height: head ? 30 : 28
             activeFocusOnTab: !head
             Accessible.role: head ? Accessible.StaticText : Accessible.CheckBox
-            Accessible.name: head ? modelData.head : modelData.name
-            Accessible.checked: !head && !modelData.hidden
-            Accessible.onPressAction: if (!head) side.toggle(modelData)
-            Keys.onSpacePressed: side.toggle(modelData)
-            Keys.onReturnPressed: menu()
+            Accessible.name: head ? modelData.head : task ? modelData.title : modelData.name
+            Accessible.checked: !head && !task && !modelData.hidden
+            Accessible.onPressAction: if (task) side.app.look(modelData); else if (!head) side.toggle(modelData)
+            Keys.onSpacePressed: task ? side.app.done(modelData) : side.toggle(modelData)
+            Keys.onReturnPressed: task ? side.app.look(modelData) : menu()
+            Keys.onDeletePressed: if (task) side.app.remove(modelData)
             Keys.onMenuPressed: menu()
             Keys.onDownPressed: nextItemInFocusChain(true).forceActiveFocus()
             Keys.onUpPressed: nextItemInFocusChain(false).forceActiveFocus()
             function menu(at) {
                 const point = row.mapToItem(null, at?.x ?? 30, at?.y ?? row.height);
-                head ? modelData.account && side.app.accountMenu(modelData.account, point) : modelData.extra ? 0 : side.app.calendarMenu(modelData, point);
+                head ? modelData.account && side.app.accountMenu(modelData.account, point) : modelData.extra ? 0 : task ? side.app.eventMenu(modelData, point) : side.app.calendarMenu(modelData, point);
             }
             Rectangle { visible: !row.head; anchors.fill: parent; radius: 9; color: over.containsMouse ? Theme.hover : "transparent"; border.width: row.activeFocus ? 2 : 0; border.color: Theme.accent }
             Text {
@@ -69,7 +74,7 @@ Item {
                 font.weight: Font.DemiBold
             }
             Rectangle {
-                visible: !row.head
+                visible: !row.head && !row.task
                 x: 8
                 anchors.verticalCenter: parent.verticalCenter
                 width: 16
@@ -85,12 +90,32 @@ Item {
                 visible: !row.head
                 anchors { left: parent.left; leftMargin: 32; right: state.left; verticalCenter: parent.verticalCenter }
                 elide: Text.ElideRight
-                text: row.modelData.name ?? ""
+                text: (row.task ? row.modelData.title : row.modelData.name) ?? ""
                 textFormat: Text.PlainText
                 color: row.modelData.hidden ? Theme.dim : Theme.text
                 font.pixelSize: 13
             }
-            MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: mouse => { mouse.button === Qt.RightButton ? row.menu(mouse) : row.head ? 0 : side.toggle(row.modelData); } }
+            MouseArea {
+                id: over
+                property point from
+                property bool moving: false
+                anchors.fill: parent
+                hoverEnabled: true
+                preventStealing: row.task
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                cursorShape: moving ? Qt.ClosedHandCursor : Qt.ArrowCursor
+                onPressed: mouse => { from = Qt.point(mouse.x, mouse.y); moving = false; }
+                onPositionChanged: mouse => { // a task goes to the day where it is let go; over a narrow window there is no day to see
+                    if (row.task && !side.app.compact && (pressedButtons & Qt.LeftButton) && (moving || Math.hypot(mouse.x - from.x, mouse.y - from.y) > 6)) {
+                        moving = true;
+                        side.app.carry(row.modelData, mapToItem(null, mouse.x, mouse.y));
+                    }
+                }
+                onReleased: if (moving) side.app.land()
+                onCanceled: { moving = false; side.app.carried = side.app.spot = null; }
+                onClicked: mouse => { if (moving) return; mouse.button === Qt.RightButton ? row.menu(mouse) : row.head ? 0 : row.task ? side.app.look(row.modelData) : side.toggle(row.modelData); }
+            }
+            Check { visible: row.task; x: 8; anchors.verticalCenter: parent.verticalCenter; tint: row.modelData.color ?? Theme.dim; label: qsTr("Done: %1").arg(row.modelData.title ?? ""); onToggled: side.app.done(row.modelData) }
             Row {
                 id: state
                 anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter; verticalCenterOffset: row.head ? 3 : 0 }

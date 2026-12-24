@@ -14,6 +14,10 @@ Item {
     readonly property real cell: (width - gap) / 7
     readonly property real line: thin ? Math.min(52, (height - 24) * 0.6 / weeks) : (height - 24) / weeks
     property int over: -1 // the day under what is dragged
+    function spot(x, y) { // for what comes from the side
+        const column = Math.floor((x - gap) / cell), row = Math.floor((y - 24) / line);
+        return column >= 0 && column < 7 && row >= 0 && row < weeks ? { day: mirror.shift(first, row * 7 + column), minutes: -1 } : null;
+    }
 
     function place(week) { // which bars have room, and how many more each day has
         mirror.stamp;
@@ -64,7 +68,7 @@ Item {
                     Accessible.name: page.mirror.write(iso, "long") + (holiday ? ", " + holiday : "")
                     Accessible.onPressAction: page.app.day = iso
                     Rectangle { visible: day.index > 0 && !page.thin; width: 1; height: parent.height; color: Theme.edge }
-                    Rectangle { anchors { fill: parent; margins: 1 } radius: 8; color: page.over === day.number ? Qt.alpha(Theme.accent, 0.2) : day.on ? Qt.alpha(Theme.accent, 0.09) : "transparent" }
+                    Rectangle { anchors { fill: parent; margins: 1 } radius: 8; color: page.over === day.number || page.app.spot?.day === day.iso ? Qt.alpha(Theme.accent, 0.2) : day.on ? Qt.alpha(Theme.accent, 0.09) : "transparent" }
                     Rectangle { visible: day.now; x: page.thin ? (parent.width - width) / 2 : 5; y: 4; width: 22; height: 22; radius: 11; antialiasing: true; color: Theme.accent }
                     Text {
                         x: page.thin ? 0 : 5

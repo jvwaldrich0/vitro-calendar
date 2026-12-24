@@ -24,7 +24,6 @@ using namespace Qt::StringLiterals;
 namespace
 {
 const QString Name = QStringLiteral(APP_ID), Path = u"/Calendar"_s;
-const QString Tasks = u"io.github.jvwaldrich0.VitroTasks"_s, TasksPath = u"/Tasks"_s;
 
 // Dates have a language of their own in the settings of the system. Asking the C library fails when that isn't generated.
 QLocale ofTimes()
@@ -58,11 +57,10 @@ Mirror::Mirror(QObject *parent)
 {
     auto bus = QDBusConnection::sessionBus();
     bus.connect(Name, Path, Name, u"Changed"_s, this, SLOT(refresh()));
-    bus.connect(Tasks, TasksPath, Tasks, u"Changed"_s, this, SLOT(refreshTasks()));
     auto *watcher = new QDBusServiceWatcher(Name, bus, QDBusServiceWatcher::WatchForRegistration, this);
     connect(watcher, &QDBusServiceWatcher::serviceRegistered, this, &Mirror::refresh);
-    auto *other = new QDBusServiceWatcher(Tasks, bus, QDBusServiceWatcher::WatchForOwnerChange, this);
-    connect(other, &QDBusServiceWatcher::serviceOwnerChanged, this, &Mirror::refreshTasks);
+    connect(&m_tasks, &Tasks::changed, this, &Mirror::takeTasks);
+    connect(&m_tasks, &Tasks::failed, this, &Mirror::failed);
     beat();
 }
 
@@ -72,6 +70,7 @@ void Mirror::beat()
     const QString now = QDate::currentDate().toString(Qt::ISODate);
     if (now != m_today) {
         m_today = now;
+        takeTasks(); // some are late since midnight
         Q_EMIT dayChanged();
     }
     const qint64 left = QDateTime::currentDateTime().msecsTo(QDate::currentDate().addDays(1).startOfDay());
@@ -335,49 +334,12 @@ void Mirror::refresh()
     reload();
 }
 
-void Mirror::refreshTasks()
+void Mirror::takeTasks()
 {
-    auto bus = QDBusConnection::sessionBus();
-    const bool there = bus.interface() && bus.interface()->isServiceRegistered(Tasks);
-    if (there != m_hasTasks) {
-        m_hasTasks = there;
-        Q_EMIT extrasChanged();
+    if (const QVariantList now = m_tasks.dated(m_today); now != m_taskEvents) {
+        m_taskEvents = now;
+        place();
     }
-    if (!there || !m_tasks) {
-        if (!m_taskEvents.isEmpty()) {
-            m_taskEvents.clear();
-            place();
-        }
-        return;
-    }
-    auto call = QDBusMessage::createMethodCall(Tasks, TasksPath, Tasks, u"State"_s);
-    call.setAutoStartService(false);
-    auto *watch = new QDBusPendingCallWatcher(bus.asyncCall(call, 8000), this);
-    connect(watch, &QDBusPendingCallWatcher::finished, this, [this, watch] {
-        watch->deleteLater();
-        const QJsonArray all = QJsonDocument::fromJson(watch->reply().arguments().value(0).toString().toUtf8()).object().value("tasks"_L1).toArray();
-        QVariantList now;
-        for (const auto &one : all) {
-            const QString date = one["date"_L1].toString(), time = one["time"_L1].toString();
-            if (one["done"_L1].toBool() || !QDate::fromString(date, Qt::ISODate).isValid())
-                continue;
-            const QString start = time.isEmpty() ? date : date + u'T' + time;
-            now << QVariantMap{{u"task"_s, one["id"_L1].toString()}, {u"title"_s, one["text"_L1].toString()}, {u"allDay"_s, time.isEmpty()}, {u"start"_s, start}, {u"end"_s, time.isEmpty() ? date : later(start, 30)}, {u"readOnly"_s, true}, {u"calendar"_s, u"tasks"_s}};
-        }
-        if (now != m_taskEvents) {
-            m_taskEvents = now;
-            place();
-        }
-    });
-}
-
-void Mirror::setTasks(bool on)
-{
-    if (m_tasks == on)
-        return;
-    m_tasks = on;
-    refreshTasks();
-    Q_EMIT extrasChanged();
 }
 
 void Mirror::load(const QString &from, const QString &to)
@@ -553,11 +515,6 @@ void Mirror::act(const QString &method, const QVariantList &arguments, const QJS
 void Mirror::tell(const QString &method, const QVariantMap &fields, const QJSValue &then)
 {
     act(method, {QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(fields)).toJson(QJsonDocument::Compact))}, then);
-}
-
-void Mirror::openTask(const QString &id)
-{
-    QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(Tasks, TasksPath, Tasks, u"Show"_s) << id);
 }
 
 void Mirror::visit(const QString &link) const

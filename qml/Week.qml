@@ -18,6 +18,13 @@ Item {
     readonly property int head: days === 1 ? 26 : 50
     readonly property int holidays: { mirror.stamp; return [...Array(days).keys()].some(i => mirror.holiday(mirror.shift(first, i))) ? 16 : 0; }
 
+    function spot(x, y) { // for what comes from the side
+        const column = Math.floor((x - gap) / cell);
+        if (column < 0 || column >= days)
+            return null;
+        return { day: mirror.shift(first, column), minutes: y < list.y ? -1 : Math.max(0, Math.min(1425, Math.round((y - list.y + list.contentY) / hour * 4 - 0.5) * 15)) };
+    }
+
     Component.onCompleted: list.contentY = Math.max(0, Math.min(list.contentHeight - list.height, ((first <= mirror.today && mirror.today <= mirror.shift(first, days - 1) ? Math.max(1, mirror.minutes() / 60 - 2) : 7.5) * hour)))
 
     Repeater {
@@ -59,8 +66,15 @@ Item {
                 width: bar.days * page.cell - (bar.begins ? 2 : 0) - (bar.ends ? 2 : 0)
                 height: 21
                 property int to: 0
-                onDragged: at => { to = Math.floor((mapToItem(page, at.x, 0).x - page.gap) / page.cell); }
-                onDropped: at => { if (at) page.app.move(event, to - bar.day - Math.floor(at.from / page.cell), 0, 0); }
+                onDragged: at => { const p = mapToItem(page, at.x, at.y); if (task) page.app.spot = page.spot(p.x, p.y); to = Math.floor((mapToItem(page, at.x, 0).x - page.gap) / page.cell); }
+                onDropped: at => {
+                    const hour = page.app.spot;
+                    page.app.spot = null;
+                    if (at && task && hour?.minutes >= 0) // down into the hours
+                        page.app.plan(event, hour.day, page.mirror.later(hour.day + "T00:00", hour.minutes).slice(11));
+                    else if (at)
+                        page.app.move(event, to - bar.day - Math.floor(at.from / page.cell), 0, 0);
+                }
             }
         }
         Text {
@@ -103,6 +117,16 @@ Item {
                 width: page.cell
                 height: 24 * page.hour
                 Rectangle { width: 1; height: parent.height; color: Theme.edge }
+                Rectangle { // where a task would land
+                    readonly property var its: page.app.spot?.day === column.iso ? page.app.spot : null
+                    visible: !!its
+                    x: 2
+                    y: its?.minutes > 0 ? its.minutes / 60 * page.hour : 0
+                    width: parent.width - 6
+                    height: its?.minutes >= 0 ? page.hour / 2 : parent.height
+                    radius: 8
+                    color: Qt.alpha(Theme.accent, its?.minutes >= 0 ? 0.25 : 0.12)
+                }
                 MouseArea { // on an empty hour: an event as long as it is drawn
                     id: draw
                     property int a: -1
@@ -125,6 +149,7 @@ Item {
                         required property var modelData
                         readonly property var event: { page.mirror.stamp; return page.mirror.at(modelData.event); }
                         readonly property color tint: page.app.color(event)
+                        readonly property bool task: !!event.task
                         readonly property real share: (page.cell - 5) / modelData.columns
                         readonly property bool begins: event.start.slice(0, 10) === column.iso
                         readonly property bool ends: event.end.slice(0, 10) === column.iso
@@ -139,24 +164,24 @@ Item {
                         height: Math.max(18, (modelData.to - modelData.from + stretch) / 60 * page.hour - 2)
                         radius: Math.min(8, height / 2)
                         clip: true
-                        color: Theme.dark ? Qt.tint(Theme.palette.window, Qt.alpha(tint, over.containsMouse || moving ? 0.5 : 0.36)) : Qt.tint("#ffffff", Qt.alpha(tint, over.containsMouse || moving ? 0.4 : 0.26))
-                        opacity: event.cancelled || event.tentative ? 0.65 : 1
-                        border.width: activeFocus ? 2 : 0
-                        border.color: Theme.accent
+                        color: task ? Theme.dark ? Qt.lighter(Theme.palette.window, over.containsMouse || moving ? 1.5 : 1.25) : over.containsMouse || moving ? "#f4f4f6" : "#ffffff" : Theme.dark ? Qt.tint(Theme.palette.window, Qt.alpha(tint, over.containsMouse || moving ? 0.5 : 0.36)) : Qt.tint("#ffffff", Qt.alpha(tint, over.containsMouse || moving ? 0.4 : 0.26))
+                        opacity: event.done ? 0.6 : event.cancelled || event.tentative ? 0.65 : 1
+                        border.width: activeFocus ? 2 : task ? 1 : 0
+                        border.color: activeFocus ? Theme.accent : Qt.alpha(tint, 0.7)
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
                         Accessible.name: Say.title(event) + ", " + Say.when(event)
                         Accessible.onPressAction: page.app.look(event)
                         Keys.onReturnPressed: page.app.look(box.event)
-                        Keys.onSpacePressed: page.app.look(box.event)
+                        Keys.onSpacePressed: box.task ? page.app.done(box.event) : page.app.look(box.event)
                         Keys.onDeletePressed: page.app.remove(box.event)
                         onActiveFocusChanged: if (activeFocus && !over.pressed) list.contentY = Math.max(0, Math.min(list.contentHeight - list.height, Math.max(y + height + 10 - list.height, Math.min(list.contentY, y - 10))))
-                        Rectangle { x: 3; y: 3; width: 3; height: parent.height - 6; radius: 1.5; color: box.tint }
+                        Rectangle { visible: !box.task; x: 3; y: 3; width: 3; height: parent.height - 6; radius: 1.5; color: box.tint }
                         Column {
-                            x: 10
+                            x: box.task ? 21 : 10
                             y: box.height < 34 ? (box.height - height) / 2 : 5
-                            width: parent.width - 13
-                            Text { width: parent.width; elide: Text.ElideRight; wrapMode: box.height > 62 && box.width > 80 ? Text.Wrap : Text.NoWrap; maximumLineCount: 2; text: Say.title(box.event) + (box.height < 34 && box.width > 120 ? ", " + page.mirror.time(box.event.start) : ""); textFormat: Text.PlainText; color: Theme.text; font.pixelSize: box.height < 22 ? 10 : 11; font.weight: Font.DemiBold; font.strikeout: box.event.cancelled === true }
+                            width: parent.width - x - 3
+                            Text { width: parent.width; elide: Text.ElideRight; wrapMode: box.height > 62 && box.width > 80 ? Text.Wrap : Text.NoWrap; maximumLineCount: 2; text: Say.title(box.event) + (box.height < 34 && box.width > 120 ? ", " + page.mirror.time(box.event.start) : ""); textFormat: Text.PlainText; color: Theme.text; font.pixelSize: box.height < 22 ? 10 : 11; font.weight: Font.DemiBold; font.strikeout: box.event.cancelled === true || box.event.done === true }
                             Text { visible: box.height >= 34; width: parent.width; elide: Text.ElideRight; text: box.moving ? page.mirror.clock(box.modelData.from + box.minutes) + " – " + page.mirror.clock(box.modelData.to + box.minutes + box.stretch) : Say.hours(box.event); color: Theme.dim; font.pixelSize: 10; font.features: ({ "tnum": 1 }) }
                             Text { visible: box.height >= 62 && !!box.event.place; width: parent.width; elide: Text.ElideRight; text: box.event.place ?? ""; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 10 }
                         }
@@ -169,8 +194,8 @@ Item {
                             hoverEnabled: true
                             preventStealing: true
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
-                            cursorShape: !box.event.readOnly && box.ends && (pressed ? edge : mouseY > height - 7 && height > 24) ? Qt.SizeVerCursor : box.moving ? Qt.ClosedHandCursor : Qt.ArrowCursor
-                            onPressed: mouse => { from = mapToItem(page, mouse.x, mouse.y); moved = false; edge = box.ends && mouse.y > height - 7 && height > 24; }
+                            cursorShape: !box.event.readOnly && !box.task && box.ends && (pressed ? edge : mouseY > height - 7 && height > 24) ? Qt.SizeVerCursor : box.moving ? Qt.ClosedHandCursor : Qt.ArrowCursor
+                            onPressed: mouse => { from = mapToItem(page, mouse.x, mouse.y); moved = false; edge = box.ends && !box.task && mouse.y > height - 7 && height > 24; }
                             onPositionChanged: mouse => {
                                 if (!(pressedButtons & Qt.LeftButton) || box.event.readOnly || (!edge && !box.begins))
                                     return;
@@ -192,6 +217,7 @@ Item {
                             onCanceled: box.days = box.minutes = box.stretch = 0
                             onClicked: mouse => { if (moved) return; mouse.button === Qt.RightButton ? page.app.eventMenu(box.event, mapToItem(null, mouse.x, mouse.y)) : page.app.look(box.event); }
                         }
+                        Check { visible: box.task; x: 5; y: box.height < 34 ? (box.height - height) / 2 : 5; width: 12; height: 12; tint: box.tint; done: box.event.done === true; label: qsTr("Done: %1").arg(Say.title(box.event)); onToggled: page.app.done(box.event) }
                         Timer { id: back; interval: 400; onTriggered: box.days = box.minutes = box.stretch = 0 } // the answer brings it to its new place before this
                     }
                 }

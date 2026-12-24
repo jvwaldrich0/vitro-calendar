@@ -146,21 +146,7 @@ Sheet {
         Glyph { y: 1; size: 16; name: line.glyph; color: Theme.dim }
         TextEdit { width: line.width - 26; wrapMode: TextEdit.Wrap; readOnly: true; selectByMouse: true; text: line.text; textFormat: TextEdit.PlainText; color: Theme.text; selectionColor: Qt.alpha(Theme.accent, 0.5); font.pixelSize: 13; Accessible.name: line.text }
     }
-    component Day: TextBox { // a date to type or to choose
-        id: box
-        property string day
-        signal chosen(string day)
-        onDayChanged: text = sheet.mirror.write(day, "short")
-        room: 24
-        function read() {
-            const found = sheet.mirror.readDay(text, day);
-            if (found && found !== day)
-                chosen(found);
-            text = sheet.mirror.write(day, "short");
-        }
-        input.onEditingFinished: read()
-        GlyphButton { anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } activeFocusOnTab: false; glyph: "calendar-month"; label: qsTr("Choose the day"); onClicked: popup.show(box.day, mapToItem(sheet, -200, 30), day => box.chosen(day)) }
-    }
+    component Day: DayBox { mirror: sheet.mirror; popup: popup; place: sheet }
 
     Rectangle { // what is the matter with it
         visible: words_.text !== ""
@@ -189,6 +175,7 @@ Sheet {
     }
 
     // ---- to write
+    Kind { visible: sheet.fresh && sheet.mirror.tasks.fine; onOther: { sheet.open = false; sheet.app.createTask(sheet.from, sheet.allDay ? "" : sheet.mirror.readTime(fromTime.text), title_.text); } }
     TextBox { id: title_; visible: !sheet.fixed; width: parent.width; hint: qsTr("Title"); input.font.pixelSize: 15 }
     Flow {
         id: times

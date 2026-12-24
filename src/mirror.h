@@ -2,6 +2,7 @@
 #pragma once
 
 #include "board.h"
+#include "tasks.h"
 
 #include <QDate>
 #include <QJSValue>
@@ -28,9 +29,8 @@ class Mirror : public QObject
     Q_PROPERTY(bool weekNumbers READ weekNumbers CONSTANT) // as the ISO counts them, where weeks start on Monday
     Q_PROPERTY(qreal pace READ pace CONSTANT) // of the animations, as set for the desktop: 0 is none
     Q_PROPERTY(bool holidays MEMBER m_holidays WRITE setHolidays NOTIFY extrasChanged)
-    Q_PROPERTY(bool tasks MEMBER m_tasks WRITE setTasks NOTIFY extrasChanged)
+    Q_PROPERTY(Tasks *tasks READ tasks CONSTANT)
     Q_PROPERTY(QString holidayPlace READ holidayPlace CONSTANT) // empty: nobody knows them here
-    Q_PROPERTY(bool hasTasks READ hasTasks NOTIFY extrasChanged) // Vitro Tasks is there
 
 public:
     explicit Mirror(QObject *parent = nullptr);
@@ -43,9 +43,8 @@ public:
     bool weekNumbers() const { return weekStart() == Qt::Monday; }
     qreal pace() const;
     QString holidayPlace() const;
-    bool hasTasks() const { return m_hasTasks; }
+    Tasks *tasks() { return &m_tasks; }
     void setHolidays(bool on);
-    void setTasks(bool on);
 
     // Days and hours, written as the locale does.
     Q_INVOKABLE QString shift(const QString &day, int days, int months = 0) const;
@@ -84,13 +83,11 @@ public:
 
     Q_INVOKABLE void act(const QString &method, const QVariantList &arguments = {}, const QJSValue &then = {}); // then(answer), when it worked
     Q_INVOKABLE void tell(const QString &method, const QVariantMap &fields, const QJSValue &then = {});
-    Q_INVOKABLE void openTask(const QString &id);
     Q_INVOKABLE QString local(const QUrl &file) const { return file.toLocalFile(); }
     Q_INVOKABLE void visit(const QString &link) const; // only https and http
 
 public Q_SLOTS:
     void refresh();
-    void refreshTasks();
 
 Q_SIGNALS:
     void changed();
@@ -104,6 +101,7 @@ private:
     void reload();
     void place();
     void beat();
+    void takeTasks();
     QDate read(const QString &day) const { return QDate::fromString(day, Qt::ISODate); }
     QLocale m_locale; // of dates and hours
     QVariantMap m_state;
@@ -112,5 +110,6 @@ private:
     QList<Board::Event> m_places;
     QHash<QString, QString> m_holidayNames;
     int m_stamp = 0;
-    bool m_cut = false, m_holidays = true, m_tasks = true, m_hasTasks = false;
+    bool m_cut = false, m_holidays = true;
+    Tasks m_tasks;
 };

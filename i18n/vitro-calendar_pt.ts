@@ -110,22 +110,27 @@
 <context>
     <name>Agenda</name>
     <message>
-        <location filename="../qml/Agenda.qml" line="82"/>
+        <location filename="../qml/Agenda.qml" line="79"/>
+        <source>Done: %1</source>
+        <translation>Concluída: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Agenda.qml" line="87"/>
         <source>Show more</source>
         <translation>Mostrar mais</translation>
     </message>
     <message>
-        <location filename="../qml/Agenda.qml" line="86"/>
+        <location filename="../qml/Agenda.qml" line="91"/>
         <source>Nothing on this day</source>
         <translation>Nada neste dia</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Agenda.qml" line="87"/>
+        <location filename="../qml/Agenda.qml" line="92"/>
         <source>Nothing in the next %n day(s).</source>
         <translation><numerusform>Nada no próximo dia.</numerusform><numerusform>Nada nos próximos %n dias.</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Agenda.qml" line="87"/>
+        <location filename="../qml/Agenda.qml" line="92"/>
         <source>New event</source>
         <translation>Novo evento</translation>
     </message>
@@ -332,6 +337,14 @@
     </message>
 </context>
 <context>
+    <name>DayBox</name>
+    <message>
+        <location filename="../qml/DayBox.qml" line="22"/>
+        <source>Choose the day</source>
+        <translation>Escolher o dia</translation>
+    </message>
+</context>
+<context>
     <name>Edit</name>
     <message>
         <location filename="../src/edit.cpp" line="200"/>
@@ -410,181 +423,180 @@
         <translation>Outra…</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="162"/>
         <source>Choose the day</source>
         <translation>Escolher o dia</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="172"/>
+        <location filename="../qml/EventSheet.qml" line="158"/>
         <source>The server didn&apos;t accept %1. %2</source>
         <translation>O servidor não aceitou %1. %2</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="172"/>
+        <location filename="../qml/EventSheet.qml" line="158"/>
         <source>It was also changed on the server. Choose which one stays.</source>
         <translation>Também foi alterado no servidor. Escolha qual fica.</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="172"/>
+        <location filename="../qml/EventSheet.qml" line="158"/>
         <source>The time zone of this event isn&apos;t known. It is shown at the hour that is written in it.</source>
         <translation>O fuso horário deste evento não é conhecido. Ele aparece na hora que está escrita nele.</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="175"/>
+        <location filename="../qml/EventSheet.qml" line="161"/>
         <source>Join the meeting</source>
         <translation>Entrar na reunião</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="188"/>
+        <location filename="../qml/EventSheet.qml" line="174"/>
         <source>An invitation. Changing it or answering it would write to the other people, so that is for the site of your calendar.</source>
         <translation>Um convite. Alterar ou responder escreveria para as outras pessoas, então isso fica para o site do seu calendário.</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="188"/>
+        <location filename="../qml/EventSheet.qml" line="174"/>
         <source>This calendar can only be read.</source>
         <translation>Este calendário só pode ser lido.</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="192"/>
+        <location filename="../qml/EventSheet.qml" line="179"/>
         <source>Title</source>
         <translation>Título</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="202"/>
-        <location filename="../qml/EventSheet.qml" line="203"/>
+        <location filename="../qml/EventSheet.qml" line="189"/>
+        <location filename="../qml/EventSheet.qml" line="190"/>
         <source>Start</source>
         <translation>Início</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="208"/>
-        <location filename="../qml/EventSheet.qml" line="209"/>
-        <location filename="../qml/EventSheet.qml" line="210"/>
+        <location filename="../qml/EventSheet.qml" line="195"/>
+        <location filename="../qml/EventSheet.qml" line="196"/>
+        <location filename="../qml/EventSheet.qml" line="197"/>
         <source>End</source>
         <translation>Fim</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="217"/>
+        <location filename="../qml/EventSheet.qml" line="204"/>
         <source>All day</source>
         <translation>Dia inteiro</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="222"/>
-        <location filename="../qml/EventSheet.qml" line="226"/>
+        <location filename="../qml/EventSheet.qml" line="209"/>
+        <location filename="../qml/EventSheet.qml" line="213"/>
         <source>Time of here</source>
         <translation>Horário daqui</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="233"/>
+        <location filename="../qml/EventSheet.qml" line="220"/>
         <source>Here: %1</source>
         <translation>Aqui: %1</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="250"/>
+        <location filename="../qml/EventSheet.qml" line="237"/>
         <source>Every</source>
         <translation>A cada</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="252"/>
+        <location filename="../qml/EventSheet.qml" line="239"/>
         <source>days</source>
         <translation>dias</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="252"/>
+        <location filename="../qml/EventSheet.qml" line="239"/>
         <source>weeks</source>
         <translation>semanas</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="252"/>
+        <location filename="../qml/EventSheet.qml" line="239"/>
         <source>months</source>
         <translation>meses</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="252"/>
+        <location filename="../qml/EventSheet.qml" line="239"/>
         <source>years</source>
         <translation>anos</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="285"/>
+        <location filename="../qml/EventSheet.qml" line="272"/>
         <source>For ever</source>
         <translation>Para sempre</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="286"/>
+        <location filename="../qml/EventSheet.qml" line="273"/>
         <source>Until %1</source>
         <translation>Até %1</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="286"/>
+        <location filename="../qml/EventSheet.qml" line="273"/>
         <source>Until a day</source>
         <translation>Até um dia</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="287"/>
+        <location filename="../qml/EventSheet.qml" line="274"/>
         <source>times</source>
         <translation>vezes</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="297"/>
+        <location filename="../qml/EventSheet.qml" line="284"/>
         <source>Take away: %1</source>
         <translation>Tirar: %1</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="299"/>
+        <location filename="../qml/EventSheet.qml" line="286"/>
         <source>Remind me</source>
         <translation>Lembrar</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/EventSheet.qml" line="300"/>
+        <location filename="../qml/EventSheet.qml" line="287"/>
         <source>and %n of another program</source>
         <translation><numerusform>e %n de outro programa</numerusform><numerusform>e %n de outro programa</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="302"/>
+        <location filename="../qml/EventSheet.qml" line="289"/>
         <source>Place</source>
         <translation>Local</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="303"/>
+        <location filename="../qml/EventSheet.qml" line="290"/>
         <source>Notes</source>
         <translation>Notas</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/EventSheet.qml" line="308"/>
+        <location filename="../qml/EventSheet.qml" line="295"/>
         <source>%n person(s)</source>
         <translation><numerusform>%n pessoa</numerusform><numerusform>%n pessoas</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="308"/>
+        <location filename="../qml/EventSheet.qml" line="295"/>
         <source>invited by %1</source>
         <translation>convite de %1</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="323"/>
+        <location filename="../qml/EventSheet.qml" line="310"/>
         <source>Create</source>
         <translation>Criar</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="323"/>
+        <location filename="../qml/EventSheet.qml" line="310"/>
         <source>Save</source>
         <translation>Salvar</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="324"/>
+        <location filename="../qml/EventSheet.qml" line="311"/>
         <source>Done</source>
         <translation>Pronto</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="325"/>
+        <location filename="../qml/EventSheet.qml" line="312"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="326"/>
+        <location filename="../qml/EventSheet.qml" line="313"/>
         <source>Compare</source>
         <translation>Comparar</translation>
     </message>
     <message>
-        <location filename="../qml/EventSheet.qml" line="327"/>
+        <location filename="../qml/EventSheet.qml" line="314"/>
         <source>Delete</source>
         <translation>Excluir</translation>
     </message>
@@ -947,6 +959,19 @@
     </message>
 </context>
 <context>
+    <name>Kind</name>
+    <message>
+        <location filename="../qml/Kind.qml" line="10"/>
+        <source>Event</source>
+        <translation>Evento</translation>
+    </message>
+    <message>
+        <location filename="../qml/Kind.qml" line="11"/>
+        <source>Task</source>
+        <translation>Tarefa</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <location filename="../qml/Main.qml" line="21"/>
@@ -1026,12 +1051,13 @@
     <message>
         <location filename="../qml/Main.qml" line="36"/>
         <location filename="../qml/Main.qml" line="38"/>
+        <location filename="../qml/Main.qml" line="42"/>
         <source>Try again</source>
         <translation>Tentar de novo</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="34"/>
-        <location filename="../qml/Main.qml" line="195"/>
+        <location filename="../qml/Main.qml" line="236"/>
         <source>Sign in again</source>
         <translation>Entrar de novo</translation>
     </message>
@@ -1041,260 +1067,334 @@
         <translation>Abrir a página</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="42"/>
+        <location filename="../qml/Main.qml" line="44"/>
         <source>There are too many events here to show all of them.</source>
         <translation>Há eventos demais aqui para mostrar todos.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="109"/>
+        <location filename="../qml/Main.qml" line="112"/>
         <source>This event isn&apos;t there any more.</source>
         <translation>Este evento não existe mais.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="113"/>
+        <location filename="../qml/Main.qml" line="116"/>
         <source>There is no calendar that can be changed.</source>
         <translation>Não há calendário que possa ser alterado.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="121"/>
+        <location filename="../qml/Main.qml" line="154"/>
         <source>Undo</source>
         <translation>Desfazer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="127"/>
+        <location filename="../qml/Main.qml" line="160"/>
+        <location filename="../qml/Main.qml" line="162"/>
         <source>Undone</source>
         <translation>Desfeito</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="130"/>
+        <location filename="../qml/Main.qml" line="165"/>
         <source>Only this one</source>
         <translation>Só este</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="130"/>
+        <location filename="../qml/Main.qml" line="165"/>
         <source>This one and the next ones</source>
         <translation>Este e os próximos</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="130"/>
+        <location filename="../qml/Main.qml" line="165"/>
         <source>All of them</source>
         <translation>Todos</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="145"/>
+        <location filename="../qml/Main.qml" line="180"/>
         <source>Changed days of this series</source>
         <translation>Dias alterados desta série</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="145"/>
+        <location filename="../qml/Main.qml" line="180"/>
         <source>%n day(s) of it had a change of their own, which this takes away.</source>
         <translation><numerusform>%n dia dela tinha uma alteração própria, que se perde com isto.</numerusform><numerusform>%n dias dela tinham alterações próprias, que se perdem com isto.</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="145"/>
+        <location filename="../qml/Main.qml" line="180"/>
         <source>Change all the same</source>
         <translation>Alterar mesmo assim</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="147"/>
+        <location filename="../qml/Main.qml" line="182"/>
         <source>Saved</source>
         <translation>Salvo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="147"/>
+        <location filename="../qml/Main.qml" line="182"/>
         <source>Created</source>
         <translation>Criado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="150"/>
+        <location filename="../qml/Main.qml" line="185"/>
         <source>Change a series</source>
         <translation>Alterar uma série</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="167"/>
+        <location filename="../qml/Main.qml" line="206"/>
         <source>This event can&apos;t be changed.</source>
         <translation>Este evento não pode ser alterado.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="168"/>
+        <location filename="../qml/Main.qml" line="204"/>
+        <location filename="../qml/Main.qml" line="207"/>
         <source>Deleted: %1</source>
         <translation>Excluído: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="169"/>
+        <location filename="../qml/Main.qml" line="208"/>
         <source>Delete from a series</source>
         <translation>Excluir de uma série</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="173"/>
+        <location filename="../qml/Main.qml" line="214"/>
         <source>Open in Vitro Tasks</source>
         <translation>Abrir no Vitro Tasks</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="174"/>
+        <location filename="../qml/Main.qml" line="215"/>
         <source>Open</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="174"/>
+        <location filename="../qml/Main.qml" line="212"/>
+        <location filename="../qml/Main.qml" line="215"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="175"/>
+        <location filename="../qml/Main.qml" line="216"/>
         <source>Join the meeting</source>
         <translation>Entrar na reunião</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="176"/>
-        <location filename="../qml/Main.qml" line="192"/>
+        <location filename="../qml/Main.qml" line="214"/>
+        <location filename="../qml/Main.qml" line="217"/>
+        <location filename="../qml/Main.qml" line="233"/>
         <source>Delete</source>
         <translation>Excluir</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="185"/>
+        <location filename="../qml/Main.qml" line="42"/>
+        <source>Vitro Tasks isn&apos;t running, so its tasks aren&apos;t here.</source>
+        <translation>O Vitro Tasks não está em execução, então as tarefas dele não aparecem aqui.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="42"/>
+        <source>Vitro Tasks doesn&apos;t answer. Its tasks here may be old.</source>
+        <translation>O Vitro Tasks não responde. As tarefas dele aqui podem estar desatualizadas.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="42"/>
+        <source>Start it</source>
+        <translation>Iniciar</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="42"/>
+        <source>Hide the tasks</source>
+        <translation>Ocultar as tarefas</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="128"/>
+        <source>Not done: %1</source>
+        <translation>Não concluída: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="128"/>
+        <source>Done, and it goes on: %1</source>
+        <translation>Concluída, e continua: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="128"/>
+        <source>Done: %1</source>
+        <translation>Concluída: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="133"/>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="133"/>
+        <source>some day</source>
+        <translation>algum dia</translation>
+    </message>
+    <message>
+        <source>Not done</source>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Pronto</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="213"/>
+        <source>Tomorrow</source>
+        <translation>Amanhã</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="213"/>
+        <source>Without a day</source>
+        <translation>Sem dia</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="226"/>
         <source>New calendar here</source>
         <translation>Novo calendário aqui</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="185"/>
+        <location filename="../qml/Main.qml" line="226"/>
         <source>Account of a server</source>
         <translation>Conta de um servidor</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="186"/>
+        <location filename="../qml/Main.qml" line="227"/>
         <source>Calendar from an address</source>
         <translation>Calendário de um endereço</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="186"/>
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="227"/>
+        <location filename="../qml/Main.qml" line="231"/>
         <source>Import a file</source>
         <translation>Importar um arquivo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="231"/>
         <source>Color</source>
         <translation>Cor</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="231"/>
         <source>Name and color</source>
         <translation>Nome e cor</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="231"/>
         <source>Export</source>
         <translation>Exportar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="191"/>
-        <location filename="../qml/Main.qml" line="196"/>
+        <location filename="../qml/Main.qml" line="232"/>
+        <location filename="../qml/Main.qml" line="237"/>
         <source>Take away</source>
         <translation>Retirar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="192"/>
+        <location filename="../qml/Main.qml" line="233"/>
         <source>Delete %1</source>
         <translation>Excluir %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="192"/>
+        <location filename="../qml/Main.qml" line="233"/>
         <source>It has %n event(s). A copy of everything is made before.</source>
         <translation><numerusform>Ele tem %n evento. Antes é feita uma cópia de tudo.</numerusform><numerusform>Ele tem %n eventos. Antes é feita uma cópia de tudo.</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="192"/>
+        <location filename="../qml/Main.qml" line="233"/>
         <source>Delete it</source>
         <translation>Excluir</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="195"/>
+        <location filename="../qml/Main.qml" line="236"/>
         <source>Synchronize now</source>
         <translation>Sincronizar agora</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="195"/>
+        <location filename="../qml/Main.qml" line="236"/>
         <source>Change the password</source>
         <translation>Trocar a senha</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="195"/>
+        <location filename="../qml/Main.qml" line="236"/>
         <source>Allow changes</source>
         <translation>Permitir alterações</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="199"/>
+        <location filename="../qml/Main.qml" line="240"/>
         <source>Take %1 away</source>
         <translation>Retirar %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="199"/>
+        <location filename="../qml/Main.qml" line="240"/>
         <source>%n change(s) didn&apos;t get to the server yet, and would be lost.</source>
         <translation><numerusform>%n alteração ainda não chegou ao servidor e se perderia.</numerusform><numerusform>%n alterações ainda não chegaram ao servidor e se perderiam.</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="199"/>
+        <location filename="../qml/Main.qml" line="240"/>
         <source>Its events and its password leave this computer. On the server nothing changes.</source>
         <translation>Os eventos e a senha dela saem deste computador. No servidor nada muda.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="199"/>
+        <location filename="../qml/Main.qml" line="240"/>
         <source>Take it away</source>
         <translation>Retirar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="199"/>
+        <location filename="../qml/Main.qml" line="240"/>
         <source>Its events leave this computer, and the permission is given back to Google. In your account there nothing changes. Another program with the same client ID has to sign in again.</source>
         <translation>Os eventos dela saem deste computador, e a permissão é devolvida ao Google. Na sua conta lá nada muda. Outro programa com o mesmo ID do cliente precisa entrar de novo.</translation>
     </message>
     <message>
-        <source>Its events leave this computer, and the permission is given back to Google. In your account there nothing changes.</source>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="279"/>
+        <location filename="../qml/Main.qml" line="321"/>
         <source>Before</source>
         <translation>Antes</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="280"/>
-        <location filename="../qml/Main.qml" line="281"/>
+        <location filename="../qml/Main.qml" line="213"/>
+        <location filename="../qml/Main.qml" line="322"/>
+        <location filename="../qml/Main.qml" line="323"/>
         <source>Today</source>
         <translation>Hoje</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="282"/>
+        <location filename="../qml/Main.qml" line="212"/>
+        <source>Mark as not done</source>
+        <translation>Marcar como não concluída</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="212"/>
+        <source>Mark as done</source>
+        <translation>Marcar como concluída</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="324"/>
         <source>After</source>
         <translation>Depois</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="320"/>
+        <location filename="../qml/Main.qml" line="362"/>
         <source>Calendars</source>
         <translation>Calendários</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="321"/>
+        <location filename="../qml/Main.qml" line="363"/>
         <source>Search</source>
         <translation>Buscar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="322"/>
-        <location filename="../qml/Main.qml" line="436"/>
+        <location filename="../qml/Main.qml" line="364"/>
+        <location filename="../qml/Main.qml" line="478"/>
         <source>Preferences</source>
         <translation>Preferências</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="323"/>
+        <location filename="../qml/Main.qml" line="365"/>
         <source>New event</source>
         <translation>Novo evento</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="348"/>
+        <location filename="../qml/Main.qml" line="390"/>
         <source>(and %n more)</source>
         <translation><numerusform>(e mais %n)</numerusform><numerusform>(e mais %n)</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="351"/>
+        <location filename="../qml/Main.qml" line="393"/>
         <source>I saw it</source>
         <translation>Já vi</translation>
     </message>
@@ -1315,42 +1415,42 @@
 <context>
     <name>Mirror</name>
     <message>
-        <location filename="../src/mirror.cpp" line="143"/>
+        <location filename="../src/mirror.cpp" line="142"/>
         <source>Today</source>
         <translation>Hoje</translation>
     </message>
     <message>
-        <location filename="../src/mirror.cpp" line="143"/>
+        <location filename="../src/mirror.cpp" line="142"/>
         <source>Tomorrow</source>
         <translation>Amanhã</translation>
     </message>
     <message>
-        <location filename="../src/mirror.cpp" line="143"/>
+        <location filename="../src/mirror.cpp" line="142"/>
         <source>Yesterday</source>
         <translation>Ontem</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/mirror.cpp" line="256"/>
+        <location filename="../src/mirror.cpp" line="255"/>
         <source>%n day(s)</source>
         <translation><numerusform>%n dia</numerusform><numerusform>%n dias</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/mirror.cpp" line="256"/>
+        <location filename="../src/mirror.cpp" line="255"/>
         <source>%n week(s)</source>
         <translation><numerusform>%n semana</numerusform><numerusform>%n semanas</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/mirror.cpp" line="258"/>
+        <location filename="../src/mirror.cpp" line="257"/>
         <source>%1 h</source>
         <translation>%1 h</translation>
     </message>
     <message>
-        <location filename="../src/mirror.cpp" line="260"/>
+        <location filename="../src/mirror.cpp" line="259"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
     <message>
-        <location filename="../src/mirror.cpp" line="320"/>
+        <location filename="../src/mirror.cpp" line="319"/>
         <source>The service that keeps the calendars doesn&apos;t answer.</source>
         <translation>O serviço que guarda os calendários não responde.</translation>
     </message>
@@ -1358,12 +1458,12 @@
 <context>
     <name>Month</name>
     <message>
-        <location filename="../qml/Month.qml" line="49"/>
+        <location filename="../qml/Month.qml" line="53"/>
         <source>Week %1</source>
         <translation>Semana %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Month.qml" line="94"/>
+        <location filename="../qml/Month.qml" line="98"/>
         <source>%n more</source>
         <translation><numerusform>mais %n</numerusform><numerusform>mais %n</numerusform></translation>
     </message>
@@ -1413,6 +1513,14 @@
     </message>
 </context>
 <context>
+    <name>Pill</name>
+    <message>
+        <location filename="../qml/Pill.qml" line="65"/>
+        <source>Done: %1</source>
+        <translation>Concluída: %1</translation>
+    </message>
+</context>
+<context>
     <name>PreferencesSheet</name>
     <message>
         <location filename="../qml/PreferencesSheet.qml" line="10"/>
@@ -1459,7 +1567,7 @@
     <name>Say</name>
     <message>
         <location filename="../qml/Say.qml" line="10"/>
-        <location filename="../qml/Say.qml" line="67"/>
+        <location filename="../qml/Say.qml" line="72"/>
         <source>Untitled</source>
         <translation>Sem título</translation>
     </message>
@@ -1469,223 +1577,238 @@
         <translation>Dia inteiro</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="24"/>
+        <location filename="../qml/Say.qml" line="17"/>
+        <source>since %1</source>
+        <translation>desde %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Say.qml" line="17"/>
+        <source>Task</source>
+        <translation>Tarefa</translation>
+    </message>
+    <message>
+        <location filename="../qml/Say.qml" line="21"/>
+        <source>Some day</source>
+        <translation>Algum dia</translation>
+    </message>
+    <message>
+        <location filename="../qml/Say.qml" line="29"/>
         <source>every day</source>
         <translation>todos os dias</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="26"/>
+        <location filename="../qml/Say.qml" line="31"/>
         <source>Monday to Friday</source>
         <translation>segunda a sexta</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="33"/>
+        <location filename="../qml/Say.qml" line="38"/>
         <source>first %1</source>
         <translation>primeira %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="33"/>
+        <location filename="../qml/Say.qml" line="38"/>
         <source>second %1</source>
         <translation>segunda %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="33"/>
+        <location filename="../qml/Say.qml" line="38"/>
         <source>third %1</source>
         <translation>terceira %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="33"/>
+        <location filename="../qml/Say.qml" line="38"/>
         <source>fourth %1</source>
         <translation>quarta %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="33"/>
+        <location filename="../qml/Say.qml" line="38"/>
         <source>first %1</source>
         <comment>weekend</comment>
         <translation>primeiro %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="33"/>
+        <location filename="../qml/Say.qml" line="38"/>
         <source>second %1</source>
         <comment>weekend</comment>
         <translation>segundo %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="33"/>
+        <location filename="../qml/Say.qml" line="38"/>
         <source>third %1</source>
         <comment>weekend</comment>
         <translation>terceiro %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="33"/>
+        <location filename="../qml/Say.qml" line="38"/>
         <source>fourth %1</source>
         <comment>weekend</comment>
         <translation>quarto %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="35"/>
+        <location filename="../qml/Say.qml" line="40"/>
         <source>last %1</source>
         <translation>última %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="35"/>
+        <location filename="../qml/Say.qml" line="40"/>
         <source>last %1</source>
         <comment>weekend</comment>
         <translation>último %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="38"/>
+        <location filename="../qml/Say.qml" line="43"/>
         <source>Doesn&apos;t repeat</source>
         <translation>Não se repete</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="40"/>
+        <location filename="../qml/Say.qml" line="45"/>
         <source>Repeats in its own way</source>
         <translation>Repete de um jeito próprio</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="44"/>
+        <location filename="../qml/Say.qml" line="49"/>
         <source>Every %n day(s)</source>
         <translation><numerusform>Todo dia</numerusform><numerusform>A cada %n dias</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="44"/>
+        <location filename="../qml/Say.qml" line="49"/>
         <source>Every day</source>
         <translation>Todo dia</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="46"/>
+        <location filename="../qml/Say.qml" line="51"/>
         <source>Every %n week(s)</source>
         <translation><numerusform>Toda semana</numerusform><numerusform>A cada %n semanas</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="46"/>
+        <location filename="../qml/Say.qml" line="51"/>
         <source>Every week</source>
         <translation>Toda semana</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="48"/>
+        <location filename="../qml/Say.qml" line="53"/>
         <source>Every %n month(s)</source>
         <translation><numerusform>Todo mês</numerusform><numerusform>A cada %n meses</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="48"/>
+        <location filename="../qml/Say.qml" line="53"/>
         <source>Every month</source>
         <translation>Todo mês</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="50"/>
+        <location filename="../qml/Say.qml" line="55"/>
         <source>Every %n year(s)</source>
         <translation><numerusform>Todo ano</numerusform><numerusform>A cada %n anos</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="50"/>
+        <location filename="../qml/Say.qml" line="55"/>
         <source>Every year</source>
         <translation>Todo ano</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="52"/>
+        <location filename="../qml/Say.qml" line="57"/>
         <source>until %1</source>
         <translation>até %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="54"/>
+        <location filename="../qml/Say.qml" line="59"/>
         <source>%n time(s)</source>
         <translation><numerusform>%n vez</numerusform><numerusform>%n vezes</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="57"/>
+        <location filename="../qml/Say.qml" line="62"/>
         <source>last day</source>
         <translation>último dia</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="57"/>
+        <location filename="../qml/Say.qml" line="62"/>
         <source>day %1</source>
         <translation>dia %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="61"/>
+        <location filename="../qml/Say.qml" line="66"/>
         <source>On the day, %1</source>
         <translation>No dia, %1</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="61"/>
-        <location filename="../qml/Say.qml" line="63"/>
+        <location filename="../qml/Say.qml" line="66"/>
+        <location filename="../qml/Say.qml" line="68"/>
         <source>%1 after it starts</source>
         <translation>%1 depois do início</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="61"/>
+        <location filename="../qml/Say.qml" line="66"/>
         <source>The day before, %1</source>
         <translation>Na véspera, %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="61"/>
+        <location filename="../qml/Say.qml" line="66"/>
         <source>%n day(s) before, %1</source>
         <translation><numerusform>%n dia antes, %1</numerusform><numerusform>%n dias antes, %1</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="63"/>
+        <location filename="../qml/Say.qml" line="68"/>
         <source>When it starts</source>
         <translation>Quando começa</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="63"/>
+        <location filename="../qml/Say.qml" line="68"/>
         <source>%1 before</source>
         <translation>%1 antes</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="65"/>
+        <location filename="../qml/Say.qml" line="70"/>
         <source>going</source>
         <translation>vai</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="65"/>
+        <location filename="../qml/Say.qml" line="70"/>
         <source>not going</source>
         <translation>não vai</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="65"/>
+        <location filename="../qml/Say.qml" line="70"/>
         <source>maybe</source>
         <translation>talvez</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="69"/>
+        <location filename="../qml/Say.qml" line="74"/>
         <source>The file with your calendars was damaged. This is the copy of %1: see if everything is there.</source>
         <translation>O arquivo com seus calendários estava danificado. Esta é a cópia de %1: veja se está tudo aí.</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="69"/>
+        <location filename="../qml/Say.qml" line="74"/>
         <source>The file with your calendars was damaged. Its second copy is in use, and nothing should be missing.</source>
         <translation>O arquivo com seus calendários estava danificado. A segunda cópia está em uso, e nada deve faltar.</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="70"/>
+        <location filename="../qml/Say.qml" line="75"/>
         <source>The file with your calendars was damaged, and there was no copy yet. It is still in the folder of Vitro Calendar.</source>
         <translation>O arquivo com seus calendários estava danificado, e ainda não havia cópia. Ele continua na pasta do Vitro Calendar.</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="71"/>
+        <location filename="../qml/Say.qml" line="76"/>
         <source>%1 was deleted here, but changed on the server after that. It is back.</source>
         <translation>%1 foi excluído aqui, mas alterado no servidor depois disso. Ele voltou.</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="72"/>
+        <location filename="../qml/Say.qml" line="77"/>
         <source>%1 was deleted on the server, but changed here. It was kept, and goes back to the server.</source>
         <translation>%1 foi excluído no servidor, mas alterado aqui. Foi mantido e volta para o servidor.</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="73"/>
+        <location filename="../qml/Say.qml" line="78"/>
         <source>The server didn&apos;t accept %1. %2</source>
         <translation>O servidor não aceitou %1. %2</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="74"/>
+        <location filename="../qml/Say.qml" line="79"/>
         <source>The Google account left this computer, but Google couldn&apos;t be told. You can take the permission back yourself, at myaccount.google.com/connections.</source>
         <translation>A conta do Google saiu deste computador, mas não foi possível avisar o Google. Você pode retirar a permissão em myaccount.google.com/connections.</translation>
     </message>
     <message>
-        <location filename="../qml/Say.qml" line="75"/>
+        <location filename="../qml/Say.qml" line="80"/>
         <source>The calendar %1 isn&apos;t on the server any more. What it had was kept here.</source>
         <translation>O calendário %1 não está mais no servidor. O que ele tinha foi mantido aqui.</translation>
     </message>
@@ -1731,27 +1854,37 @@
         <translation>Tarefas</translation>
     </message>
     <message>
-        <location filename="../qml/Side.qml" line="65"/>
+        <location filename="../qml/Side.qml" line="25"/>
+        <source>Tasks for some day</source>
+        <translation>Tarefas para algum dia</translation>
+    </message>
+    <message>
+        <location filename="../qml/Side.qml" line="70"/>
         <source>only to read</source>
         <translation>só para leitura</translation>
     </message>
     <message>
-        <location filename="../qml/Side.qml" line="104"/>
+        <location filename="../qml/Side.qml" line="118"/>
+        <source>Done: %1</source>
+        <translation>Concluída: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Side.qml" line="129"/>
         <source>Synchronized: %1</source>
         <translation>Sincronizado: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Side.qml" line="104"/>
+        <location filename="../qml/Side.qml" line="129"/>
         <source>Synchronize</source>
         <translation>Sincronizar</translation>
     </message>
     <message>
-        <location filename="../qml/Side.qml" line="107"/>
+        <location filename="../qml/Side.qml" line="132"/>
         <source>More</source>
         <translation>Mais</translation>
     </message>
     <message>
-        <location filename="../qml/Side.qml" line="112"/>
+        <location filename="../qml/Side.qml" line="137"/>
         <source>Calendar</source>
         <translation>Calendário</translation>
     </message>
@@ -1831,16 +1964,137 @@
     </message>
 </context>
 <context>
+    <name>TaskSheet</name>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="19"/>
+        <source>New task</source>
+        <translation>Nova tarefa</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="19"/>
+        <source>Task</source>
+        <translation>Tarefa</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="38"/>
+        <source>A task needs a title.</source>
+        <translation>Uma tarefa precisa de um título.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="40"/>
+        <source>The time isn&apos;t right.</source>
+        <translation>O horário não está certo.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="51"/>
+        <source>Created</source>
+        <translation>Criado</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="51"/>
+        <source>Saved</source>
+        <translation>Salvo</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="64"/>
+        <source>What has to be done?</source>
+        <translation>O que precisa ser feito?</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="68"/>
+        <source>Some day</source>
+        <translation>Algum dia</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="69"/>
+        <source>Time</source>
+        <translation>Hora</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="70"/>
+        <source>Without a day</source>
+        <translation>Sem dia</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="77"/>
+        <source>It repeats: %1. Its next day comes when this one is done.</source>
+        <translation>Ela se repete: %1. O próximo dia aparece quando esta for concluída.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="79"/>
+        <source>Create</source>
+        <translation>Criar</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="79"/>
+        <source>Save</source>
+        <translation>Salvar</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="80"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="81"/>
+        <source>Open in Vitro Tasks</source>
+        <translation>Abrir no Vitro Tasks</translation>
+    </message>
+    <message>
+        <location filename="../qml/TaskSheet.qml" line="82"/>
+        <source>Delete</source>
+        <translation>Excluir</translation>
+    </message>
+</context>
+<context>
+    <name>Tasks</name>
+    <message>
+        <location filename="../src/tasks.cpp" line="138"/>
+        <source>Inbox</source>
+        <translation>Caixa de entrada</translation>
+    </message>
+    <message>
+        <location filename="../src/tasks.cpp" line="226"/>
+        <source>Vitro Tasks didn&apos;t answer. What you see now is what it has.</source>
+        <translation>O Vitro Tasks não respondeu. O que você vê agora é o que ele tem.</translation>
+    </message>
+    <message>
+        <location filename="../src/tasks.cpp" line="226"/>
+        <source>Vitro Tasks doesn&apos;t answer. Look there whether this was changed.</source>
+        <translation>O Vitro Tasks não responde. Confira lá se isto foi alterado.</translation>
+    </message>
+    <message>
+        <location filename="../src/tasks.cpp" line="230"/>
+        <source>Vitro Tasks didn&apos;t take this change. The task may be gone there.</source>
+        <translation>O Vitro Tasks não aceitou esta alteração. Talvez a tarefa não exista mais lá.</translation>
+    </message>
+    <message>
+        <location filename="../src/tasks.cpp" line="319"/>
+        <source>Vitro Tasks doesn&apos;t answer.</source>
+        <translation>O Vitro Tasks não responde.</translation>
+    </message>
+    <message>
+        <location filename="../src/tasks.cpp" line="330"/>
+        <source>Vitro Tasks couldn&apos;t be started.</source>
+        <translation>Não foi possível iniciar o Vitro Tasks.</translation>
+    </message>
+</context>
+<context>
     <name>Week</name>
     <message>
-        <location filename="../qml/Week.qml" line="69"/>
+        <location filename="../qml/Week.qml" line="83"/>
         <source>Show less</source>
         <translation>Mostrar menos</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Week.qml" line="69"/>
+        <location filename="../qml/Week.qml" line="83"/>
         <source>%n more</source>
         <translation><numerusform>mais %n</numerusform><numerusform>mais %n</numerusform></translation>
+    </message>
+    <message>
+        <location filename="../qml/Week.qml" line="220"/>
+        <source>Done: %1</source>
+        <translation>Concluída: %1</translation>
     </message>
 </context>
 <context>

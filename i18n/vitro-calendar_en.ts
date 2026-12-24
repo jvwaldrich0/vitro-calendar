@@ -4,7 +4,7 @@
 <context>
     <name>Agenda</name>
     <message numerus="yes">
-        <location filename="../qml/Agenda.qml" line="87"/>
+        <location filename="../qml/Agenda.qml" line="92"/>
         <source>Nothing in the next %n day(s).</source>
         <translation><numerusform>Nothing in the next day.</numerusform><numerusform>Nothing in the next %n days.</numerusform></translation>
     </message>
@@ -20,12 +20,12 @@
 <context>
     <name>EventSheet</name>
     <message numerus="yes">
-        <location filename="../qml/EventSheet.qml" line="300"/>
+        <location filename="../qml/EventSheet.qml" line="287"/>
         <source>and %n of another program</source>
         <translation><numerusform>and %n of another program</numerusform><numerusform>and %n of another program</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/EventSheet.qml" line="308"/>
+        <location filename="../qml/EventSheet.qml" line="295"/>
         <source>%n person(s)</source>
         <translation><numerusform>%n person</numerusform><numerusform>%n people</numerusform></translation>
     </message>
@@ -72,22 +72,22 @@
 <context>
     <name>Main</name>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="145"/>
+        <location filename="../qml/Main.qml" line="180"/>
         <source>%n day(s) of it had a change of their own, which this takes away.</source>
         <translation><numerusform>%n day of it had a change of its own, which this takes away.</numerusform><numerusform>%n days of it had a change of their own, which this takes away.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="192"/>
+        <location filename="../qml/Main.qml" line="233"/>
         <source>It has %n event(s). A copy of everything is made before.</source>
         <translation><numerusform>It has %n event. A copy of everything is made before.</numerusform><numerusform>It has %n events. A copy of everything is made before.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="199"/>
+        <location filename="../qml/Main.qml" line="240"/>
         <source>%n change(s) didn&apos;t get to the server yet, and would be lost.</source>
         <translation><numerusform>%n change didn't get to the server yet, and would be lost.</numerusform><numerusform>%n changes didn't get to the server yet, and would be lost.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="348"/>
+        <location filename="../qml/Main.qml" line="390"/>
         <source>(and %n more)</source>
         <translation><numerusform>(and %n more)</numerusform><numerusform>(and %n more)</numerusform></translation>
     </message>
@@ -95,12 +95,12 @@
 <context>
     <name>Mirror</name>
     <message numerus="yes">
-        <location filename="../src/mirror.cpp" line="256"/>
+        <location filename="../src/mirror.cpp" line="255"/>
         <source>%n day(s)</source>
         <translation><numerusform>%n day</numerusform><numerusform>%n days</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/mirror.cpp" line="256"/>
+        <location filename="../src/mirror.cpp" line="255"/>
         <source>%n week(s)</source>
         <translation><numerusform>%n week</numerusform><numerusform>%n weeks</numerusform></translation>
     </message>
@@ -108,7 +108,7 @@
 <context>
     <name>Month</name>
     <message numerus="yes">
-        <location filename="../qml/Month.qml" line="94"/>
+        <location filename="../qml/Month.qml" line="98"/>
         <source>%n more</source>
         <translation><numerusform>%n more</numerusform><numerusform>%n more</numerusform></translation>
     </message>
@@ -116,32 +116,32 @@
 <context>
     <name>Say</name>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="44"/>
+        <location filename="../qml/Say.qml" line="49"/>
         <source>Every %n day(s)</source>
         <translation><numerusform>Every day</numerusform><numerusform>Every %n days</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="46"/>
+        <location filename="../qml/Say.qml" line="51"/>
         <source>Every %n week(s)</source>
         <translation><numerusform>Every week</numerusform><numerusform>Every %n weeks</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="48"/>
+        <location filename="../qml/Say.qml" line="53"/>
         <source>Every %n month(s)</source>
         <translation><numerusform>Every month</numerusform><numerusform>Every %n months</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="50"/>
+        <location filename="../qml/Say.qml" line="55"/>
         <source>Every %n year(s)</source>
         <translation><numerusform>Every year</numerusform><numerusform>Every %n years</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="54"/>
+        <location filename="../qml/Say.qml" line="59"/>
         <source>%n time(s)</source>
         <translation><numerusform>once</numerusform><numerusform>%n times</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Say.qml" line="61"/>
+        <location filename="../qml/Say.qml" line="66"/>
         <source>%n day(s) before, %1</source>
         <translation><numerusform>%n day before, %1</numerusform><numerusform>%n days before, %1</numerusform></translation>
     </message>
@@ -149,7 +149,7 @@
 <context>
     <name>Week</name>
     <message numerus="yes">
-        <location filename="../qml/Week.qml" line="69"/>
+        <location filename="../qml/Week.qml" line="83"/>
         <source>%n more</source>
         <translation><numerusform>%n more</numerusform><numerusform>%n more</numerusform></translation>
     </message>

@@ -11,7 +11,7 @@ Window {
     readonly property bool compact: width < 760 // the views are below, and the calendars come from the side
     readonly property int sideWidth: compact ? 0 : 232
     readonly property bool seen: visible && visibility !== Window.Minimized
-    readonly property bool sheetOpen: [event, account, google, calendar, conflict, preferences, files, search, question, picker, drawer].some(s => s.open)
+    readonly property bool sheetOpen: [event, task, account, google, calendar, conflict, preferences, files, search, question, picker, drawer].some(s => s.open)
 
     property string view: "month"
     property string day: mirror.today // the chosen one, and the views are around it
@@ -38,6 +38,8 @@ Window {
             out.push({ text: qsTr("The server didn't accept %1. %2").arg(Say.name(one.title)).arg(one.problem), actions: [{ name: qsTr("Try again"), act: act("Retry", [one.id]) }] });
         for (const one of (state.notices ?? []).filter(n => n.kind !== "refused" || !(state.refused ?? []).length))
             out.push({ text: Say.notice(one), actions: [], close: act("ClearNotice", [one.id]) });
+        if (mirror.tasks.shown && (mirror.tasks.state === "stopped" || mirror.tasks.state === "silent"))
+            out.push({ text: mirror.tasks.state === "stopped" ? qsTr("Vitro Tasks isn't running, so its tasks aren't here.") : qsTr("Vitro Tasks doesn't answer. Its tasks here may be old."), actions: [{ name: mirror.tasks.state === "stopped" ? qsTr("Start it") : qsTr("Try again"), act: () => mirror.tasks.state === "stopped" ? mirror.tasks.start() : mirror.tasks.refresh() }, { name: qsTr("Hide the tasks"), act: () => mirror.tasks.shown = false }] });
         if (mirror.cut)
             out.push({ text: qsTr("There are too many events here to show all of them."), actions: [] });
         return out;
@@ -56,8 +58,9 @@ Window {
         property alias holidays: extras.holidays
         property alias tasks: extras.tasks
     }
-    QtObject { id: extras; property bool holidays: true; property bool tasks: true; onHolidaysChanged: window.mirror.holidays = holidays; onTasksChanged: window.mirror.tasks = tasks }
-    Connections { target: window.mirror; function onExtrasChanged() { extras.holidays = window.mirror.holidays; extras.tasks = window.mirror.tasks; } }
+    QtObject { id: extras; property bool holidays: true; property bool tasks: true; onHolidaysChanged: window.mirror.holidays = holidays; onTasksChanged: window.mirror.tasks.shown = tasks }
+    Connections { target: window.mirror; function onExtrasChanged() { extras.holidays = window.mirror.holidays; } }
+    Connections { target: window.mirror.tasks; function onChanged() { extras.tasks = window.mirror.tasks.shown; } }
 
     function come(id, key) {
         visibility === Window.Minimized ? showNormal() : show();
@@ -98,22 +101,52 @@ Window {
             step.restart();
     }
     function turn(by) { go(view === "month" ? mirror.shift(day, 0, by) : mirror.shift(day, by * (view === "agenda" ? 7 : beside))); }
-    function color(event) { return event.task ? Theme.good : (state.calendars ?? []).find(c => c.id === event.calendar)?.color ?? Theme.accent; }
+    function color(event) { return event.task ? event.color ?? Theme.dim : (state.calendars ?? []).find(c => c.id === event.calendar)?.color ?? Theme.accent; }
     function menu(all, at) { picker.show(all, -1, i => all[i].act(), at); }
     function ask(title, text, answers, glyph) { question.ask(title, text, answers, glyph); }
 
     // ---- Events
     function look(one) {
         if (one.task)
-            return mirror.openTask(one.task);
+            return task.show(one);
         mirror.act("Event", [one.id, one.key], full => { full.id ? event.show(full) : toast(qsTr("This event isn't there any more."), "error"); });
     }
-    function create(on, from, to) { // minutes; without them the next whole hour, or 9:00 of another day
+    function create(on, from, to, title) { // minutes; without them the next whole hour, or 9:00 of another day
         if (!(state.calendars ?? []).some(c => !c.readOnly && !c.gone))
             return toast(qsTr("There is no calendar that can be changed."), "error");
         day = on;
         const start = from ?? (on === mirror.today ? Math.min(1380, Math.floor(minute / 60) * 60 + 60) : 540), usual = state.settings.remind;
-        event.show({ start: mirror.later(on + "T00:00", start), end: mirror.later(on + "T00:00", to ?? start + 60), allDay: false, calendar: state.settings.calendar, reminders: usual >= 0 ? [usual] : [] });
+        event.show({ title: title, start: mirror.later(on + "T00:00", start), end: mirror.later(on + "T00:00", to ?? start + 60), allDay: false, calendar: state.settings.calendar, reminders: usual >= 0 ? [usual] : [] });
+    }
+    // ---- Tasks, of Vitro Tasks
+    readonly property string ofTasks: "tasks" // what undo is about
+    function createTask(on, time, title) {
+        if (mirror.tasks.fine)
+            task.show({ title: title ?? "", date: on ?? "", time: time ?? "" });
+    }
+    function done(one) {
+        mirror.tasks.setDone(one.task, !one.done, wrong => wrong ? toast(wrong, "error") : undoable(one.done ? qsTr("Not done: %1").arg(one.title) : one.repeats ? qsTr("Done, and it goes on: %1").arg(one.title) : qsTr("Done: %1").arg(one.title), ofTasks, "check-circle"));
+    }
+    function plan(one, on, time) { // for a day; time: another hour, "" is none
+        const to = Object.assign({ date: on }, time === undefined ? {} : { time: time });
+        if (one.date !== on || (time !== undefined && one.time !== time))
+            mirror.tasks.edit(one.task, to, wrong => wrong ? toast(wrong, "error") : undoable(qsTr("%1: %2").arg(one.title).arg(on ? mirror.write(on, "relative") + (time ? ", " + mirror.time(on + "T" + time) : "") : qsTr("some day")), ofTasks, "task-alt"));
+    }
+    // one that is carried from the side to a day
+    property var carried: null
+    property point carriedAt
+    property var spot: null // {day, minutes}: where it would land; minutes are -1 over a whole day
+    function carry(one, at) {
+        carried = one;
+        carriedAt = at;
+        const page = shownPage.item, p = page ? page.mapFromItem(null, at.x, at.y) : null;
+        spot = p && page.contains(p) ? page.spot(p.x, p.y) : null;
+    }
+    function land() {
+        const one = carried, to = spot;
+        carried = spot = null;
+        if (one && to)
+            to.minutes < 0 ? plan(one, to.day) : plan(one, to.day, mirror.later(to.day + "T00:00", to.minutes).slice(11));
     }
     property string lastUndo
     function undoable(text, token, glyph) {
@@ -123,7 +156,9 @@ Window {
     function undo() {
         const token = lastUndo;
         lastUndo = "";
-        if (token)
+        if (token === ofTasks)
+            mirror.tasks.undo(wrong => wrong ? toast(wrong, "error") : toast(qsTr("Undone")));
+        else if (token)
             mirror.act("Undo", [token], () => toast(qsTr("Undone")));
     }
     function scopes(act, event, one) { // of an event that repeats
@@ -154,6 +189,8 @@ Window {
     function move(one, days, minutes, stretch) { // stretch: of the end only
         if (!days && !minutes && !stretch)
             return;
+        if (one.task)
+            return one.allDay ? plan(one, mirror.shift(one.start, days)) : (to => plan(one, to.slice(0, 10), to.slice(11)))(mirror.later(one.start, days * 1440 + minutes));
         mirror.act("Event", [one.id, one.key], full => {
             if (!full.id)
                 return;
@@ -163,6 +200,8 @@ Window {
         });
     }
     function remove(one, then) {
+        if (one.task)
+            return mirror.tasks.remove(one.task, wrong => wrong ? toast(wrong, "error") : undoable(qsTr("Deleted: %1").arg(Say.title(one)), ofTasks, "delete"));
         if (one.readOnly)
             return toast(qsTr("This event can't be changed."), "lock");
         const go = scope => mirror.act("Remove", [one.id, one.key, scope], out => { then?.(); undoable(qsTr("Deleted: %1").arg(Say.title(one)), out.undo, "delete"); rest(); });
@@ -170,7 +209,9 @@ Window {
     }
     function eventMenu(one, at) {
         if (one.task)
-            return menu([{ name: qsTr("Open in Vitro Tasks"), glyph: "task-alt", act: () => look(one) }], at);
+            return menu([{ name: one.done ? qsTr("Mark as not done") : qsTr("Mark as done"), glyph: "check-circle", act: () => done(one) }, { name: qsTr("Edit"), glyph: "edit", act: () => look(one) },
+                { name: qsTr("Today"), glyph: "today", off: one.date === mirror.today, line: true, act: () => plan(one, mirror.today) }, { name: qsTr("Tomorrow"), glyph: "chevron-right", act: () => plan(one, mirror.shift(mirror.today, 1)) }, { name: qsTr("Without a day"), glyph: "close", off: !one.date, act: () => plan(one, "", "") },
+                { name: qsTr("Open in Vitro Tasks"), glyph: "open-in-new", line: true, act: () => mirror.tasks.open(one.task) }, { name: qsTr("Delete"), glyph: "delete", danger: true, act: () => remove(one) }], at);
         menu([{ name: one.readOnly ? qsTr("Open") : qsTr("Edit"), glyph: one.readOnly ? "event" : "edit", act: () => look(one) },
             ...(one.link ? [{ name: qsTr("Join the meeting"), glyph: "videocam", act: () => mirror.visit(one.link) }] : []),
             { name: qsTr("Delete"), glyph: "delete", danger: true, line: true, off: !!one.readOnly, act: () => remove(one) }], at);
@@ -199,13 +240,14 @@ Window {
         ask(qsTr("Take %1 away").arg(Say.name(one.name)), (one.unsent ? qsTr("%n change(s) didn't get to the server yet, and would be lost.", "", one.unsent) + " " : "") + (one.kind === "google" ? qsTr("Its events leave this computer, and the permission is given back to Google. In your account there nothing changes. Another program with the same client ID has to sign in again.") : qsTr("Its events and its password leave this computer. On the server nothing changes.")), [{ name: qsTr("Take it away"), glyph: "delete", danger: true, act: () => mirror.act("RemoveAccount", [one.id]) }], one.unsent ? "warning" : "delete");
     }
 
-    Component.onCompleted: { Theme.pace = mirror.pace; Say.mirror = mirror; mirror.holidays = extras.holidays; mirror.tasks = extras.tasks; mirror.refreshTasks(); need(); tick(); }
+    Component.onCompleted: { Theme.pace = mirror.pace; Say.mirror = mirror; mirror.holidays = extras.holidays; mirror.tasks.shown = extras.tasks; mirror.tasks.refresh(); need(); tick(); }
     Connections { target: window.mirror; function onFailed(text) { window.writing = false; window.toast(text, "error"); } function onDayChanged() { window.tick(); } }
     Frame { id: frame; window: window; radius: 12 }
 
     component Key: Shortcut { enabled: !window.sheetOpen }
     Shortcut { sequences: [StandardKey.Quit, StandardKey.Close]; onActivated: window.close() }
     Key { sequences: [StandardKey.New]; onActivated: window.create(window.day) }
+    Key { sequence: "Ctrl+Shift+N"; onActivated: window.createTask(window.day) }
     Key { sequence: "Ctrl+,"; onActivated: preferences.open = true }
     Key { sequences: [StandardKey.Find]; onActivated: search.open = true }
     Key { sequences: [StandardKey.Undo]; onActivated: window.undo() }
@@ -359,7 +401,7 @@ Window {
                 width: parent.width
                 height: parent.height
                 transform: Translate { id: slide; property int way: 1 }
-                Loader { anchors.fill: parent; sourceComponent: ({ month: monthPage, week: weekPage, day: dayPage, agenda: agendaPage })[window.view] ?? monthPage }
+                Loader { id: shownPage; anchors.fill: parent; sourceComponent: ({ month: monthPage, week: weekPage, day: dayPage, agenda: agendaPage })[window.view] ?? monthPage }
             }
             ParallelAnimation {
                 id: step
@@ -436,8 +478,22 @@ Window {
             GlyphButton { anchors { right: parent.right; bottom: parent.bottom; margins: 12 } glyph: "settings"; above: true; label: qsTr("Preferences"); onClicked: { drawer.open = false; preferences.open = true; } }
         }
     }
+    Rectangle { // what is carried
+        visible: !!window.carried
+        z: 50
+        x: Math.min(window.carriedAt.x + 8, window.width - width - 4)
+        y: window.carriedAt.y - 12
+        width: Math.min(200, its.implicitWidth + 34)
+        height: 24
+        radius: 12
+        color: Theme.popup
+        border.color: window.carried?.color ?? Theme.line
+        opacity: window.spot ? 1 : 0.7
+        Text { id: its; x: 14; width: parent.width - 24; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: (window.spot?.minutes ?? -1) >= 0 ? window.mirror.clock(window.spot.minutes) + "  " + (window.carried?.title ?? "") : window.carried?.title ?? ""; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 11 }
+    }
     Toast { id: note; z: 60; lift: window.compact ? 70 : 24 }
     EventSheet { id: event; app: window; z: 10 }
+    TaskSheet { id: task; app: window; z: 10 }
     CalendarSheet { id: calendar; app: window; z: 10 }
     AccountSheet { id: account; app: window; z: 10 }
     GoogleSheet { id: google; app: window; z: 10 }

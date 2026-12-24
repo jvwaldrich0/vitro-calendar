@@ -11,9 +11,14 @@ QtObject {
     function hours(event) { // "9:30 – 10:00"
         if (event.allDay)
             return qsTr("All day");
-        return event.start === event.end ? mirror.time(event.start) : mirror.time(event.start) + " – " + mirror.time(event.end);
+        return event.task || event.start === event.end ? mirror.time(event.start) : mirror.time(event.start) + " – " + mirror.time(event.end);
+    }
+    function task(one) { // "9:30 · Home", "since 21/12 · Home"
+        return [one.overdue ? qsTr("since %1").arg(mirror.write(one.date, "short")) : one.allDay ? qsTr("Task") : hours(one), one.listName].filter(t => t).join("  ·  ");
     }
     function when(event) {
+        if (event.task && !event.date)
+            return qsTr("Some day");
         const first = event.start.slice(0, 10), last = event.end.slice(0, 10);
         if (event.allDay)
             return first === last ? mirror.write(first, "long") : mirror.span(first, last);

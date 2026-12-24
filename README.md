@@ -10,8 +10,8 @@
 ![Qt 6](https://img.shields.io/badge/Qt-6-41CD52?logo=qt&logoColor=white)
 [![GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-green)](LICENSE)
 
-<img src="docs/dark.webp" alt="A month with events of four calendars, in dark glass" width="860">
-<img src="docs/light.webp" alt="A week with its hours, in light glass" width="860">
+<img src="docs/dark.webp" alt="A month with events of four calendars and tasks beside them, in dark glass" width="860">
+<img src="docs/light.webp" alt="A week with its hours, events and tasks, in light glass" width="860">
 
 </div>
 
@@ -20,10 +20,11 @@ Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro). It works with
 - **Month, week, day and agenda.** Drag an event to another day or hour, pull its end, or draw a new one on the hours.
 - **Repetitions** changed as you mean it: *only this one*, *this one and the next ones*, *all of them*.
 - **[Google Calendar](#google-calendar)** in both directions, and **CalDAV**: Nextcloud, Fastmail, iCloud, Radicale and others. It works offline, and sends the changes when the server is back.
+- **[Your tasks](#tasks)** of Vitro Tasks beside the events: check them, move them, make new ones.
 - **Read-only calendars** from an `.ics` address, like the ones for holidays, or for a team.
 - **Reminders** with this window closed too, with *Join* for online meetings and *Remind in 10 minutes*.
 - **Undo** for every change, with `Ctrl+Z`.
-- Holidays of your country, tasks of [Vitro Tasks](https://github.com/jvwaldrich0/vitro-tasks) on their day, search, time zones, import and export.
+- Holidays of your country, search, time zones, import and export.
 - 12 or 24 hours and the first day of the week as your system has them.
 - **Any width**: a narrow window has everything too.
 
@@ -61,6 +62,18 @@ All your calendars come with their names and colors, and the ones that you can o
 - **An account of a company** can be refused by its administrator. Then choose *Only to read* while the browser is open.
 - Taking the account away gives the permission back to Google. That counts for the whole project: another program that uses the same client ID, like Dynamic Island, has to sign in again.
 - Without any registration there is still the *secret address in iCal format*, in the settings of each calendar at Google: use it as *Calendar from an address*. It is read-only, and Google can take hours to show a change there.
+
+## Tasks
+
+With [Vitro Tasks](https://github.com/jvwaldrich0/vitro-tasks) installed, its tasks are in every view, with a round check in the color of their list. What you change in one program shows in the other at once.
+
+- Check a task, drag it to another day or hour, change its text, delete it, make a new one (`Ctrl+Shift+N`), or open it in Vitro Tasks. Undo works too.
+- Tasks without a date wait at the side, under *Tasks for some day*. Drag one to a day.
+- Late tasks are in today, in red, with the date they had. A repeating one is only on its next date.
+- Vitro Tasks stays the only one that keeps them. They aren't in the calendar's file, its exports or backups, and don't go to Google. Reminders and Todoist stay with Vitro Tasks.
+- If Vitro Tasks stops, the calendar says so, and never shows a change as saved when it wasn't.
+
+Without Vitro Tasks there is nothing about tasks here. *Also show → Tasks* hides them.
 
 ## Your data
 
@@ -125,6 +138,8 @@ It installs for your user only, in `~/.local`, and starts the service with an em
 |---|---|
 | `Ctrl+1` to `Ctrl+4`, or `M`, `W`, `D`, `A` | Month, week, day, agenda |
 | `Ctrl+N` | New event on the chosen day |
+| `Ctrl+Shift+N` | New task |
+| `Space` | Mark the task as done, or not done |
 | Arrows, `Page Up`, `Page Down` | Another day, another month, week or day |
 | `T` or `Home` | Today |
 | `Tab`, `Enter`, `Delete` | Go through the events, open, delete |
@@ -144,11 +159,12 @@ Early, and developed on one machine: Arch Linux, Plasma 6.7, Qt 6.12.
 - The repetitions were compared with another implementation (python-dateutil) in thousands of made-up rules, and the tests go through daylight saving, leap days, moved and missing days, unknown time zones and far years, in three locales and five time zones.
 - Synchronization was tested against a real server (Radicale, with TLS and a real keyring) and against one made to misbehave: slow, failing at any request, with garbage, redirects, a lost history or an empty list.
 - Google Calendar was tested **only against an imitation of it**: signing in, tokens that end or are taken back, too many requests, a switched-off API, and all the failures above. It follows Google's documentation, which says little about its CalDAV.
+- Tasks were tested with the real service of Vitro Tasks and sample tasks, in both directions, also with it killed, out of disk space, or answering wrong.
 - The service was killed at any moment, and had its files damaged and its disk full. The tests also passed with the address and undefined behaviour checks of the compiler.
 - Tested on X11 and on Wayland (KWin), in virtual screens.
 - Not tried: **a real Google account, and the servers of Nextcloud, Fastmail and iCloud**, KWallet with a real login, a real graphics card, a screen reader.
 
-The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target tst_dates tst_store tst_sync tst_google tst_board && ctest --test-dir build`. They show nothing and stay on this computer.
+The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target tst_dates tst_store tst_sync tst_google tst_board tst_tasks && ctest --test-dir build`. They show nothing and stay on this computer. The one of the tasks needs the service of Vitro Tasks, in `VITRO_TASKSD=/path/to/vitro-tasksd`, and is skipped without it.
 
 ## License
 
