@@ -19,7 +19,8 @@ constexpr std::chrono::seconds Quiet(30), Whole(180); // without a byte, and in 
 
 QString siteOf(const QString &host) // "example.co.uk" of "mail.example.co.uk"
 {
-    const char *site = psl_registrable_domain(psl_builtin(), host.toUtf8().constData());
+    const QByteArray name = host.toUtf8(); // the answer points into it
+    const char *site = psl_registrable_domain(psl_builtin(), name.constData());
     return site ? QString::fromUtf8(site) : QString();
 }
 

@@ -1,0 +1,141 @@
+<div align="center">
+
+<img src="data/icon.svg" alt="" width="96">
+
+# Vitro Calendar
+
+**Your calendars on this computer, and the same as on your server. Month, week, day and agenda, in dark and light glass, for KDE Plasma 6.**
+
+![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma-6-1D99F3?logo=kde&logoColor=white)
+![Qt 6](https://img.shields.io/badge/Qt-6-41CD52?logo=qt&logoColor=white)
+[![GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-green)](LICENSE)
+
+<img src="docs/dark.webp" alt="A month with events of four calendars, in dark glass" width="860">
+<img src="docs/light.webp" alt="A week with its hours, in light glass" width="860">
+
+</div>
+
+Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro). It works with any Plasma theme, and follows your colors and accent.
+
+- **Month, week, day and agenda.** Drag an event to another day or hour, pull its end, or draw a new one on the hours.
+- **Repetitions** changed as you mean it: *only this one*, *this one and the next ones*, *all of them*.
+- **CalDAV**: Nextcloud, Fastmail, iCloud, Radicale and others. It works offline, and sends the changes when the server is back.
+- **Read-only calendars** from an `.ics` address, like the ones for holidays, for a team, or [Google Calendar](#google-calendar).
+- **Reminders** with this window closed too, with *Join* for online meetings and *Remind in 10 minutes*.
+- **Undo** for every change, with `Ctrl+Z`.
+- Holidays of your country, tasks of [Vitro Tasks](https://github.com/jvwaldrich0/vitro-tasks) on their day, search, time zones, import and export.
+- 12 or 24 hours and the first day of the week as your system has them.
+- **Any width**: a narrow window has everything too.
+
+## No event gets lost
+
+A small service of your user, `vitro-calendard`, keeps the events and talks to the servers. The window only shows them.
+
+- A change is confirmed only after it is on the disk.
+- **Changed here and on the server?** Nothing is thrown away. You see both versions and choose one, or keep both.
+- **Deleted on one side and changed on the other?** The change stays, and you are told.
+- **Suddenly most of a calendar is missing on the server?** It stays here until you say that it is right.
+- **Refused by the server?** The event stays here with the reason, and you can try again.
+- What this app doesn't know about an event, like the fields of another program, stays in it when you change it.
+
+## Accounts
+
+*+ Calendar → Account of a server.* The address of the site is enough. If you log in there with two steps, make a password for this app on the site.
+
+- The password goes to the keyring of your desktop (KWallet or GNOME Keyring), never to a file, an export or a backup.
+- The certificate of the server is always checked. A connection without encryption is only made after you say so.
+- It synchronizes 2 seconds after a change here, when the network is back, and every 15 minutes. An address is read every hour.
+- **Invitations are shown, but can't be answered or changed**: that would write to the other people. Do it on the site of your calendar.
+
+### Google Calendar
+
+Google only lets programs with a registered application into an account, and this one has none. What works is to read:
+
+1. On the site of Google Calendar: *Settings*, choose the calendar on the left, *Integrate calendar*, copy the **Secret address in iCal format**.
+2. Here: *+ Calendar → Calendar from an address*.
+
+That address is like a password: whoever has it can read the calendar. It is kept in the keyring. Google can take hours to show a change there.
+
+## Your data
+
+Everything stays in `~/.local/share/vitro-calendar/`: `calendar.db`, a twin of it, and in `backups/` one copy for each of the last 14 days it was used. If the file ever breaks, the service puts it aside, goes on from the last good copy and tells you.
+
+*Import* takes any `.ics` file. An event that is here already isn't added twice, and you can undo all of it. *Export* writes one.
+
+```sh
+systemctl --user status vitro-calendar    # is it running
+journalctl --user -u vitro-calendar       # what it said
+```
+
+### Claude and other assistants
+
+`vitro-calendard --mcp` is a local [MCP](https://modelcontextprotocol.io) server. It reads your calendars and events, and can't change them. For Claude Code:
+
+```sh
+claude mcp add --scope user vitro-calendar -- ~/.local/bin/vitro-calendard --mcp
+```
+
+It opens no port and needs no key, but what the assistant reads goes to whoever runs it.
+
+### Dynamic Island
+
+@ISLAND@
+
+## How light
+
+Measured in a virtual screen without a graphics card:
+
+@TABLE@
+
+Memory is PSS, where what is shared with other programs is divided among them. There was no other calendar on the computer to compare it with.
+
+## Not here
+
+Answering invitations, sharing calendars, finding a free hour, attachments, the weather, an account of Google, Microsoft or the desktop (Akonadi, GNOME Online Accounts), printing, and more than one time zone beside the hours. Merkuro and GNOME Calendar have some of these. Repetitions in a way that the form doesn't have are shown right, and can only be replaced.
+
+## Install
+
+You need Qt 6.9 or later with SQLite, KWindowSystem and KHolidays 6, libical, libpsl, libsecret, CMake and a C++20 compiler. On Arch Linux:
+
+```sh
+sudo pacman -S --needed base-devel git cmake qt6-declarative qt6-svg qt6-tools kwindowsystem kholidays libical libpsl libsecret
+git clone https://github.com/jvwaldrich0/vitro-calendar
+cd vitro-calendar
+./install.sh
+```
+
+It installs for your user only, in `~/.local`, and starts the service with an empty calendar. Without an account it makes no connection. It doesn't become the default app for `.ics` files. `./install.sh --remove` stops it, takes it out and leaves your calendars.
+
+## Keyboard
+
+| Keys | |
+|---|---|
+| `Ctrl+1` to `Ctrl+4`, or `M`, `W`, `D`, `A` | Month, week, day, agenda |
+| `Ctrl+N` | New event on the chosen day |
+| Arrows, `Page Up`, `Page Down` | Another day, another month, week or day |
+| `T` or `Home` | Today |
+| `Tab`, `Enter`, `Delete` | Go through the events, open, delete |
+| `Ctrl+F` | Search |
+| `Ctrl+Z` | Undo |
+| `Ctrl+I`, `Ctrl+E` | Import, export |
+| `F5` | Synchronize |
+| `Ctrl+,` | Preferences |
+| `Ctrl+W`, `Ctrl+Q` | Close the window; the service goes on |
+
+Days and hours can be typed: `930` is 9:30, `17` in a date is the 17th.
+
+## Status
+
+Early, and developed on one machine: Arch Linux, Plasma 6.7, Qt 6.12.
+
+- The repetitions were compared with another implementation (python-dateutil) in thousands of made-up rules, and the tests go through daylight saving, leap days, moved and missing days, unknown time zones and far years, in three locales and five time zones.
+- Synchronization was tested against a real server (Radicale, with TLS and a real keyring) and against one made to misbehave: slow, failing at any request, with garbage, redirects, a lost history or an empty list.
+- The service was killed at any moment, and had its files damaged and its disk full. The tests also passed with the address and undefined behaviour checks of the compiler.
+- Tested on X11 and on Wayland (KWin), in virtual screens.
+- Not tried: **the servers of Nextcloud, Fastmail, iCloud and Google themselves**, KWallet with a real login, a real graphics card, a screen reader.
+
+The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target tst_dates tst_store tst_sync tst_board && ctest --test-dir build`. They show nothing and stay on this computer.
+
+## License
+
+[GPL-3.0-or-later](LICENSE). See [AUTHORS](AUTHORS).

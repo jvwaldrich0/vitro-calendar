@@ -1,0 +1,6 @@
+Joao V. Waldrich <contact@waldrich.lu>
+
+Glyphs from Material Symbols, by Google (Apache-2.0, see LICENSES/material-symbols.txt)
+Used as libraries: KHolidays (KDE, LGPL-2.0) for the holidays, libsecret (GNOME, LGPL-2.1-or-later) for the passwords, libpsl (MIT) to know which addresses belong together, and libical (MPL-2.0 or LGPL-2.1) to write time zones.
+
+What it does was compared with the documentation of Merkuro Calendar (KDE) and GNOME Calendar. No code of theirs is here.
