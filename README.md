@@ -106,14 +106,14 @@ Measured in a virtual screen without a graphics card:
 
 | | 18 events | 10,018 events |
 |---|---|---|
-| The service, waiting | 9 MB, doesn't wake up once in 20 seconds | 11 MB, 39 MB right after importing them |
-| Start of the window | 0.16 to 0.21 s | 0.17 to 0.19 s |
-| The window | 64 MB, 0% when nothing changes | 56 MB, 0% |
+| The service, waiting | 9 MB, doesn't wake up once in 20 seconds | 13 MB, 40 MB right after importing them |
+| Start of the window | 0.18 to 0.24 s | 0.19 to 0.20 s |
+| The window | 70 MB, 0% when nothing changes | 73 MB, 0% |
 | Import the 10,000 | | 0.6 s |
 | Search, or save a change | | 6 ms, 4 ms |
 | First synchronization with a CalDAV server on the same computer, then one change | | 11 s, 0.4 s |
 
-Memory is PSS, where what is shared with other programs is divided among them. There was no other calendar on the computer to compare it with.
+With ten tasks beside the events the window takes 7 MB more, and still doesn't wake up. Memory is PSS, where what is shared with other programs is divided among them. There was no other calendar on the computer to compare it with.
 
 ## Not here
 
