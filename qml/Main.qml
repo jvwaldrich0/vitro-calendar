@@ -196,7 +196,7 @@ Window {
             { name: qsTr("Take away"), glyph: "delete", danger: true, line: true, act: () => dropAccount(one) }], at);
     }
     function dropAccount(one) {
-        ask(qsTr("Take %1 away").arg(Say.name(one.name)), (one.unsent ? qsTr("%n change(s) didn't get to the server yet, and would be lost.", "", one.unsent) + " " : "") + (one.kind === "google" ? qsTr("Its events leave this computer, and the permission is given back to Google. In your account there nothing changes.") : qsTr("Its events and its password leave this computer. On the server nothing changes.")), [{ name: qsTr("Take it away"), glyph: "delete", danger: true, act: () => mirror.act("RemoveAccount", [one.id]) }], one.unsent ? "warning" : "delete");
+        ask(qsTr("Take %1 away").arg(Say.name(one.name)), (one.unsent ? qsTr("%n change(s) didn't get to the server yet, and would be lost.", "", one.unsent) + " " : "") + (one.kind === "google" ? qsTr("Its events leave this computer, and the permission is given back to Google. In your account there nothing changes. Another program with the same client ID has to sign in again.") : qsTr("Its events and its password leave this computer. On the server nothing changes.")), [{ name: qsTr("Take it away"), glyph: "delete", danger: true, act: () => mirror.act("RemoveAccount", [one.id]) }], one.unsent ? "warning" : "delete");
     }
 
     Component.onCompleted: { Theme.pace = mirror.pace; Say.mirror = mirror; mirror.holidays = extras.holidays; mirror.tasks = extras.tasks; mirror.refreshTasks(); need(); tick(); }

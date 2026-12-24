@@ -3,6 +3,7 @@
 #include "bell.h"
 #include "disk.h"
 
+#include <QUrl>
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QFile>
@@ -78,6 +79,8 @@ QJsonArray Keeper::calendars() const
         QJsonObject row{{u"id"_s, one.id}, {u"name"_s, one.name}, {u"color"_s, one.color}, {u"kind"_s, one.kind}, {u"account"_s, one.account}, {u"readOnly"_s, one.readOnly}, {u"hidden"_s, one.hidden}, {u"events"_s, m_store->count(one.id)}, {u"gone"_s, one.state == "gone"_L1}};
         if (!one.doubt.isEmpty())
             row.insert(u"doubt"_s, one.doubt);
+        if (const Account *account = m_store->account(one.account); account && account->kind == "google"_L1) // its name there, for programs that have the same one from elsewhere
+            row.insert(u"google"_s, QUrl(one.href).path(QUrl::FullyDecoded).section(u'/', -3, -3));
         out << row;
     }
     return out;

@@ -51,7 +51,7 @@ A small service of your user, `vitro-calendard`, keeps the events and talks to t
 
 Google only lets in programs that are registered. This one comes without a registration, so it uses yours: a client ID, which is free and takes some minutes, once.
 
-1. [Make it at Google](https://console.cloud.google.com/auth/overview/personal), of the type **Desktop app**, and download its JSON file. *Personal mode* is for an app that only your own account uses, and has no other limits.
+1. [Make it at Google](https://console.cloud.google.com/auth/overview/personal), of the type **Desktop app**, and download its JSON file. *Personal mode* is for an app that only your own account uses, and has none of the limits below. For an account of a company, *Internal* has none either.
 2. In the same project, enable the [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com), for the list of your calendars, and the [CalDAV API](https://console.cloud.google.com/apis/library/caldav.googleapis.com), for their events.
 3. Here: *+ Calendar → Google Calendar → Choose the file*. Your browser opens, and you allow it there.
 
@@ -59,7 +59,7 @@ All your calendars come with their names and colors, and the ones that you can o
 
 - **Asked to sign in again every week?** Google ends the sign-in after 7 days when the project is of the type *External* and still *Testing*. In *Google Auth Platform → Audience*, choose *Publish app*, or use a project in Personal mode. What you change in the meantime waits, and isn't lost.
 - **An account of a company** can be refused by its administrator. Then choose *Only to read* while the browser is open.
-- Taking the account away gives the permission back to Google.
+- Taking the account away gives the permission back to Google. That counts for the whole project: another program that uses the same client ID, like Dynamic Island, has to sign in again.
 - Without any registration there is still the *secret address in iCal format*, in the settings of each calendar at Google: use it as *Calendar from an address*. It is read-only, and Google can take hours to show a change there.
 
 ## Your data
@@ -85,13 +85,20 @@ It opens no port and needs no key, but what the assistant reads goes to whoever 
 
 ### Dynamic Island
 
-@ISLAND@
+[Dynamic Island](https://github.com/jvwaldrich0/dynamic-island) shows these events beside its own, in its calendar and next events, each of them once, and the reminders appear there. A Google account that is signed in here isn't read a second time by the island. This is in [a pull request](https://github.com/jvwaldrich0/dynamic-island/pull/@PR@), not in a release yet.
 
 ## How light
 
 Measured in a virtual screen without a graphics card:
 
-@TABLE@
+| | 18 events | 10,018 events |
+|---|---|---|
+| The service, waiting | 9 MB, doesn't wake up once in 20 seconds | 11 MB, 39 MB right after importing them |
+| Start of the window | 0.16 to 0.21 s | 0.17 to 0.19 s |
+| The window | 64 MB, 0% when nothing changes | 56 MB, 0% |
+| Import the 10,000 | | 0.6 s |
+| Search, or save a change | | 6 ms, 4 ms |
+| First synchronization with a CalDAV server on the same computer, then one change | | 11 s, 0.4 s |
 
 Memory is PSS, where what is shared with other programs is divided among them. There was no other calendar on the computer to compare it with.
 

@@ -351,6 +351,12 @@ private Q_SLOTS:
         QVERIFY(days.color == "#0000ff"_L1 && days.readOnly && days.hidden);
         QCOMPARE(desk.titles(), (QStringList{u"A"_s, u"Team"_s}));
         QCOMPARE(desk.store->count(days.id), 1);
+        QStringList names;
+        const QJsonArray calendars = desk.keeper->calendars();
+        for (const auto &one : calendars)
+            names << one["google"_L1].toString();
+        names.sort();
+        QCOMPARE(names, (QStringList{QString(), u"en.brazilian#holiday@group.v.calendar.google.com"_s, u"me@example.org"_s, u"team@group.calendar.google.com"_s}));
         QCOMPARE(desk.sync->status(desk.account).state, u"fine"_s);
         // a color of here stays until another one is chosen there
         desk.keeper->saveCalendar({{u"id"_s, team.id}, {u"color"_s, u"#ff0000"_s}});

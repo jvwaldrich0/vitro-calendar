@@ -858,77 +858,77 @@
 <context>
     <name>Keeper</name>
     <message>
-        <location filename="../src/keeper.cpp" line="56"/>
+        <location filename="../src/keeper.cpp" line="57"/>
         <source>Personal</source>
         <translation>Pessoal</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="62"/>
+        <location filename="../src/keeper.cpp" line="63"/>
         <source>It couldn&apos;t be saved.</source>
         <translation>Não foi possível salvar.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="383"/>
-        <location filename="../src/keeper.cpp" line="422"/>
-        <location filename="../src/keeper.cpp" line="625"/>
+        <location filename="../src/keeper.cpp" line="386"/>
+        <location filename="../src/keeper.cpp" line="425"/>
+        <location filename="../src/keeper.cpp" line="628"/>
         <source>This calendar can&apos;t be changed.</source>
         <translation>Este calendário não pode ser alterado.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="402"/>
-        <location filename="../src/keeper.cpp" line="458"/>
+        <location filename="../src/keeper.cpp" line="405"/>
+        <location filename="../src/keeper.cpp" line="461"/>
         <source>This event isn&apos;t there any more.</source>
         <translation>Este evento não existe mais.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="404"/>
-        <location filename="../src/keeper.cpp" line="460"/>
+        <location filename="../src/keeper.cpp" line="407"/>
+        <location filename="../src/keeper.cpp" line="463"/>
         <source>This event can&apos;t be changed.</source>
         <translation>Este evento não pode ser alterado.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="424"/>
+        <location filename="../src/keeper.cpp" line="427"/>
         <source>Only the whole series can go to another calendar.</source>
         <translation>Só a série inteira pode ir para outro calendário.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="481"/>
+        <location filename="../src/keeper.cpp" line="484"/>
         <source>It is too late to undo this.</source>
         <translation>É tarde demais para desfazer isto.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="522"/>
-        <location filename="../src/keeper.cpp" line="640"/>
+        <location filename="../src/keeper.cpp" line="525"/>
+        <location filename="../src/keeper.cpp" line="643"/>
         <source>This calendar isn&apos;t there any more.</source>
         <translation>Este calendário não existe mais.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="528"/>
+        <location filename="../src/keeper.cpp" line="531"/>
         <source>A calendar needs a name.</source>
         <translation>Um calendário precisa de um nome.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="550"/>
+        <location filename="../src/keeper.cpp" line="553"/>
         <source>This calendar is on a server. Hide it, or remove the account.</source>
         <translation>Este calendário está em um servidor. Oculte-o ou retire a conta.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="554"/>
+        <location filename="../src/keeper.cpp" line="557"/>
         <source>There is no room for a copy of it, so it wasn&apos;t removed.</source>
         <translation>Não há espaço para uma cópia dele, então não foi excluído.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="593"/>
+        <location filename="../src/keeper.cpp" line="596"/>
         <source>There is no file %1.</source>
         <translation>Não há arquivo %1.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="595"/>
+        <location filename="../src/keeper.cpp" line="598"/>
         <source>The file is too big: at most %1 events and %2 MB.</source>
         <translation>O arquivo é grande demais: no máximo %1 eventos e %2 MB.</translation>
     </message>
     <message>
-        <location filename="../src/keeper.cpp" line="627"/>
+        <location filename="../src/keeper.cpp" line="630"/>
         <source>There is no room for a copy of the calendars, so nothing was imported.</source>
         <translation>Não há espaço para uma cópia dos calendários, então nada foi importado.</translation>
     </message>
@@ -1245,8 +1245,11 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="199"/>
+        <source>Its events leave this computer, and the permission is given back to Google. In your account there nothing changes. Another program with the same client ID has to sign in again.</source>
+        <translation>Os eventos dela saem deste computador, e a permissão é devolvida ao Google. Na sua conta lá nada muda. Outro programa com o mesmo ID do cliente precisa entrar de novo.</translation>
+    </message>
+    <message>
         <source>Its events leave this computer, and the permission is given back to Google. In your account there nothing changes.</source>
-        <translation>Os eventos dela saem deste computador, e a permissão é devolvida ao Google. Na sua conta lá nada muda.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="279"/>
