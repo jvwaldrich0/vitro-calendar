@@ -2,7 +2,7 @@
 #pragma once
 
 #include "clock.h"
-#include "dav.h"
+#include "google.h"
 #include "secrets.h"
 #include "store.h"
 #include "task.h"
@@ -18,7 +18,7 @@ class Sync : public QObject
 
 public:
     static constexpr qint64 Second = 1000, Minute = 60 * Second;
-    Sync(Store *store, Clock *clock, Secrets *secrets, QObject *parent = nullptr);
+    Sync(Store *store, Clock *clock, Secrets *secrets, const Google::Places &places = {}, QObject *parent = nullptr);
     ~Sync() override;
 
     void start(); // when the store is open
@@ -31,6 +31,14 @@ public:
     void setPassword(const QString &account, const QString &password, const std::function<void(const QString &problem)> &then);
     bool remove(const QString &account);
 
+    struct Signing {
+        QString state; // waiting for the browser, working, done, failed, or empty
+        QString problem, account;
+    };
+    void signIn(const QJsonObject &fields, const std::function<void(const QString &url, const QString &problem)> &then); // {file} or {client, secret}, or {account} to do it again, and look: true to only read
+    void stopSignIn();
+    Signing signing() const { return m_signing; }
+
     void resolve(qint64 item, const QString &how); // mine, theirs, both
     void answer(const QString &folder, bool gone); // about most of it missing: true lets them go
 
@@ -38,6 +46,7 @@ public:
         QString state; // syncing, fine, offline, password, error, or empty before the first time
         QString problem;
         qint64 last = 0; // when it went well, ms since 1970
+        QString page; // that helps
     };
     Status status(const QString &account) const;
 
@@ -51,9 +60,16 @@ private:
         qint64 next = 0;
         int failures = 0, laps = 0;
         bool again = false, ready = false;
-        Status status;
+        Status status, before;
+        QString access; // to Google, and until when: only here
+        qint64 until = 0, asked = 0;
+        QString project; // the page of it
+        bool writes = true;
+        QHash<qint64, int> denied; // how often, of each
         int wait = 0; // seconds, as the server asked
         int code = 0; // of what failed
+        bool off = false;
+        bool stop() const { return code < 2 || code == 401 || code == 429 || code == 503; } // the rest wouldn't go better
         QString problem;
     };
     void begin(const QString &account);
@@ -62,6 +78,10 @@ private:
     bool written(Run &run, bool ok);
     Task<bool> whole(QString account);
     Task<bool> feed(QString account);
+    Task<bool> enter(QString account); // signed in at Google, for some time
+    Task<bool> sign(QJsonObject fields, std::function<void(const QString &, const QString &)> then);
+    void stand(const QString &state, const QString &problem = {}, const QString &account = {});
+    bool atGoogle(const QString &folder) const;
     Task<bool> push(QString account, QString folder);
     Task<bool> pull(QString account, QString folder, QString token, QString tag);
     Task<bool> fetch(QString account, QString folder, QStringList hrefs, QStringList *gone);
@@ -82,6 +102,9 @@ private:
     Secrets *m_secrets;
     std::map<QString, Run> m_runs;
     std::map<int, Task<QString>> m_adding;
+    Google m_google;
+    Task<bool> m_sign;
+    Signing m_signing;
     QSet<QString> m_letGo; // folders of which the person said so
     bool m_mine = false; // the changes to the store are from here
     int m_number = 0;

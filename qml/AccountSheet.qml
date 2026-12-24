@@ -45,9 +45,9 @@ Sheet {
     Connections { target: sheet.app.mirror; function onFailed() { sheet.busy = false; } }
     component Words: Text { width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.12; color: Theme.dim; font.pixelSize: 12 }
     Words {
-        text: sheet.kind === "ics" ? qsTr("The address of an .ics file, like the ones for holidays, for a team, or the “secret address in iCal format” of Google Calendar. It is read every hour and can't be changed from here.")
+        text: sheet.kind === "ics" ? qsTr("The address of an .ics file, like the ones for holidays, for a team, or the “secret address in iCal format” of a Google calendar. It is read every hour and can't be changed from here.")
             : sheet.kind === "password" ? sheet.account.problem ?? ""
-            : qsTr("Any server with CalDAV: Nextcloud, Fastmail, iCloud, Radicale and others. The address of the site is enough. With login in two steps, make a password for this app on the site. Google only lets registered apps in: use its secret address instead.")
+            : qsTr("Any server with CalDAV: Nextcloud, Fastmail, iCloud, Radicale and others. The address of the site is enough. With login in two steps, make a password for this app on the site.")
     }
     TextBox { id: url; visible: sheet.kind !== "password"; width: parent.width; label: qsTr("Address"); hint: sheet.kind === "ics" ? "https://…/calendar.ics" : "https://cloud.example.org"; enabled: !sheet.busy }
     TextBox { id: user; visible: sheet.kind === "dav"; width: parent.width; label: qsTr("User"); enabled: !sheet.busy }

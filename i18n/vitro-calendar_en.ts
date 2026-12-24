@@ -72,22 +72,22 @@
 <context>
     <name>Main</name>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="143"/>
+        <location filename="../qml/Main.qml" line="145"/>
         <source>%n day(s) of it had a change of their own, which this takes away.</source>
         <translation><numerusform>%n day of it had a change of its own, which this takes away.</numerusform><numerusform>%n days of it had a change of their own, which this takes away.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="192"/>
         <source>It has %n event(s). A copy of everything is made before.</source>
         <translation><numerusform>It has %n event. A copy of everything is made before.</numerusform><numerusform>It has %n events. A copy of everything is made before.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="197"/>
+        <location filename="../qml/Main.qml" line="199"/>
         <source>%n change(s) didn&apos;t get to the server yet, and would be lost.</source>
         <translation><numerusform>%n change didn't get to the server yet, and would be lost.</numerusform><numerusform>%n changes didn't get to the server yet, and would be lost.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="346"/>
+        <location filename="../qml/Main.qml" line="348"/>
         <source>(and %n more)</source>
         <translation><numerusform>(and %n more)</numerusform><numerusform>(and %n more)</numerusform></translation>
     </message>

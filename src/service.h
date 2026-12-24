@@ -16,7 +16,7 @@ class Service : public QObject, protected QDBusContext
     Q_CLASSINFO("D-Bus Interface", "io.github.jvwaldrich0.VitroCalendar")
 
 public:
-    Service(Store *store, Clock *clock, Secrets *secrets, Teller *teller, QObject *parent = nullptr);
+    Service(Store *store, Clock *clock, Secrets *secrets, Teller *teller, const Google::Places &places = {}, QObject *parent = nullptr);
     void start(Store::Opened how);
     bool claim(); // false when it is already running
 
@@ -32,6 +32,8 @@ public Q_SLOTS:
     Q_SCRIPTABLE void RemoveCalendar(const QString &id);
     Q_SCRIPTABLE QString AddAccount(const QString &fields); // {kind: dav or ics, url, user, password, name, plain}: {id, problem, kind}
     Q_SCRIPTABLE QString SetPassword(const QString &account, const QString &password);
+    Q_SCRIPTABLE QString SignIn(const QString &fields); // at Google: {file} or {client, secret}, or {account} to do it again, and look: true to only read: {url, problem}. The url is for the browser, and State() has a signIn with how it goes
+    Q_SCRIPTABLE void StopSignIn();
     Q_SCRIPTABLE void RemoveAccount(const QString &id);
     Q_SCRIPTABLE void SyncNow();
     Q_SCRIPTABLE void Resolve(qlonglong id, const QString &how); // mine, theirs, both

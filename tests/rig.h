@@ -12,6 +12,8 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
+#include <QCryptographicHash>
+#include <QUrlQuery>
 
 using namespace Qt::StringLiterals;
 
@@ -107,6 +109,10 @@ public:
     }
 };
 
+// The same tests with the ways of Google: AS_GOOGLE=1
+inline const bool AsGoogle = qEnvironmentVariableIsSet("AS_GOOGLE");
+inline const QByteArray Work = AsGoogle ? "/caldav/v2/me%40example.org/events/" : "/cal/work/";
+
 inline QByteArray ics(const QByteArray &lines)
 {
     QByteArray body = lines.trimmed();
@@ -119,9 +125,14 @@ class Server : public QTcpServer
 {
 public:
     struct File { QByteArray tag, data; int since = 0; bool gone = false; };
-    QMap<QByteArray, File> files; // of the calendar at /cal/work/
+    QMap<QByteArray, File> files; // of the calendar at Work
     int revision = 1, oldest = 0; // tokens of before `oldest` were forgotten
     bool hasSync = true, hasTags = true, weak = false, tagOnPut = true, rewrites = false, calendar = true, writable = true, multiget = true, wrongPassword = false;
+    bool google = AsGoogle; // it takes tokens, forgets about If-None-Match, and says 403 without a word
+    int allowed = 0, lasts = 3600, gives = 0; // access tokens: the last one, and for how long; gives: another code instead
+    bool revoked = false, rotates = false; // the sign-in isn't good any more; a new one each time
+    QByteArray refresh = "refresh-1", scope = "https://www.googleapis.com/auth/calendar", role = "owner", color = "#112233", name = "Work", challenge, form, more; // more: other calendars
+    QUrl asks; // what the browser would open
     int page = 0; // so many changes at once
     QByteArray extra; // more calendars, or something else, in the list of the home
     // called before anything else: true when it answered by itself
@@ -152,19 +163,20 @@ public:
             one->abort();
     }
     QString url(const QString &path = u"/"_s) const { return u"http://127.0.0.1:%1%2"_s.arg(serverPort()).arg(path); }
+    Google::Places places() const { return {url(u"/auth"_s), url(u"/token"_s), url(u"/revoke"_s), url(u"/list"_s), url(u"/caldav/v2/"_s)}; }
     void put(const QByteArray &name, const QByteArray &data)
     {
-        File &file = files["/cal/work/" + name];
+        File &file = files[Work + name];
         ++revision;
         file = {"\"" + QByteArray::number(revision) + "\"", data, revision, false};
     }
     void drop(const QByteArray &name)
     {
-        File &file = files["/cal/work/" + name];
+        File &file = files[Work + name];
         file.gone = true;
         file.since = ++revision;
     }
-    QByteArray data(const QByteArray &name) const { return files.value("/cal/work/" + name).gone ? QByteArray() : files.value("/cal/work/" + name).data; }
+    QByteArray data(const QByteArray &name) const { return files.value(Work + name).gone ? QByteArray() : files.value(Work + name).data; }
     int count() const { return int(std::count_if(files.begin(), files.end(), [](const File &one) { return !one.gone; })); }
     int asked(const QByteArray &method) const { return int(std::count_if(log.begin(), log.end(), [&](const QByteArray &one) { return one.startsWith(method + ' '); })); }
 
@@ -186,7 +198,7 @@ private:
     }
     QByteArray folder() const
     {
-        return "<d:response><d:href>/cal/work/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/><c:calendar/></d:resourcetype><d:displayname>Work</d:displayname><a:calendar-color>#112233FF</a:calendar-color>" + (hasSync ? "<d:sync-token>t" + QByteArray::number(revision) + "</d:sync-token>" : QByteArray())
+        return "<d:response><d:href>" + Work + "</d:href><d:propstat><d:prop><d:resourcetype><d:collection/><c:calendar/></d:resourcetype><d:displayname>Work</d:displayname><a:calendar-color>#112233FF</a:calendar-color>" + (hasSync ? "<d:sync-token>t" + QByteArray::number(revision) + "</d:sync-token>" : QByteArray())
             + "<s:getctag>c" + QByteArray::number(revision) + "</s:getctag><d:current-user-privilege-set><d:privilege><d:read/></d:privilege>" + (writable ? "<d:privilege><d:write/></d:privilege>" : "")
             + "</d:current-user-privilege-set><c:supported-calendar-component-set><c:comp name=\"VEVENT\"/></c:supported-calendar-component-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>";
     }
@@ -202,9 +214,11 @@ private:
         const int size = headers.value("content-length").toInt();
         if (buffer.size() < end + 4 + size)
             return false;
-        const QByteArray body = buffer.mid(end + 4, size), method = lines[0].split(' ')[0], path = lines[0].split(' ').value(1);
+        const QByteArray body = buffer.mid(end + 4, size), method = lines[0].split(' ')[0], path = lines[0].split(' ').value(1).replace("me@", "me%40"); // the same in an address
         buffer = buffer.mid(end + 4 + size);
         last = headers;
+        if (google)
+            return atGoogle(s, method, path, body, headers);
         const QByteArray who = QByteArray::fromBase64(headers.value("authorization").mid(6));
         if (path.startsWith("/open/") || path.startsWith("/feed")) {
             log << method + ' ' + path;
@@ -224,6 +238,53 @@ private:
         handle(s, method, path, body, headers);
         return true;
     }
+    bool atGoogle(QTcpSocket *s, const QByteArray &method, const QByteArray &path, const QByteArray &body, const QHash<QByteArray, QByteArray> &headers)
+    {
+        log << method + ' ' + path;
+        const auto json = [&](int code, const QByteArray &what) { say(s, code, what, {}, "application/json"); };
+        if (trick && trick(s, method, path, body))
+            return true;
+        if (path == "/token") {
+            form = body;
+            const QUrlQuery query(QString::fromLatin1(body));
+            const auto value = [&](const char *key) { return query.queryItemValue(QLatin1StringView(key), QUrl::FullyDecoded).toUtf8(); };
+            const bool first = value("grant_type") == "authorization_code";
+            if (value("client_id") != "77-app.example" || value("client_secret") != "hush")
+                json(401, "{\"error\":\"invalid_client\"}");
+            else if (first ? value("code") != "4/code" || QCryptographicHash::hash(value("code_verifier"), QCryptographicHash::Sha256).toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals) != challenge : revoked || value("refresh_token") != refresh)
+                json(400, "{\"error\":\"invalid_grant\"}");
+            else {
+                if (first)
+                    revoked = false;
+                if (first || rotates)
+                    refresh = "refresh-" + QByteArray::number(++allowed);
+                json(200, "{\"access_token\":\"access-" + QByteArray::number(++allowed) + "\",\"expires_in\":" + QByteArray::number(lasts) + ",\"scope\":\"" + scope + "\",\"token_type\":\"Bearer\"" + (first || rotates ? ",\"refresh_token\":\"" + refresh + '"' : QByteArray()) + '}');
+            }
+            return true;
+        }
+        if (path.startsWith("/revoke?token=")) {
+            revoked = path.mid(14) == refresh || revoked;
+            json(revoked ? 200 : 400, "{}");
+            return true;
+        }
+        if (gives || revoked || headers.value("authorization") != "Bearer access-" + QByteArray::number(allowed)) {
+            say(s, gives ? gives : 401);
+            return true;
+        }
+        if (path.startsWith("/list?")) {
+            const bool next = path.contains("pageToken=2");
+            const QByteArray own = !calendar ? QByteArray() : "{\"id\":\"me@example.org\",\"summary\":\"" + name + "\",\"backgroundColor\":\"" + color + "\",\"accessRole\":\"" + (writable ? role : "reader") + "\",\"selected\":true,\"primary\":true}";
+            json(200, next ? "{\"items\":[" + more + "]}" : "{\"items\":[" + own + ']' + (more.isEmpty() ? QByteArray() : ",\"nextPageToken\":\"2\"") + '}');
+            return true;
+        }
+        QHash<QByteArray, QByteArray> known = headers;
+        known.remove("if-none-match");
+        if (!path.startsWith(Work))
+            say(s, 404);
+        else
+            handle(s, method, path, body, known);
+        return true;
+    }
     void handle(QTcpSocket *s, const QByteArray &method, const QByteArray &path, const QByteArray &body, const QHash<QByteArray, QByteArray> &headers)
     {
         if (method == "PROPFIND" && path == "/.well-known/caldav")
@@ -234,12 +295,12 @@ private:
             return say(s, 207, multi("<d:response><d:href>/me/</d:href><d:propstat><d:prop><c:calendar-home-set><d:href>/cal/</d:href></c:calendar-home-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"));
         if (method == "PROPFIND" && path == "/cal/")
             return say(s, 207, multi("<d:response><d:href>/cal/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>" + (calendar ? folder() : QByteArray()) + extra));
-        if (path == "/cal/work/" && !calendar)
+        if (path == Work && !calendar)
             return say(s, 404);
-        if (method == "PROPFIND" && path == "/cal/work/") {
+        if (method == "PROPFIND" && path == Work) {
             QByteArray all = folder();
             for (auto it = files.cbegin(); it != files.cend(); ++it)
-                if (!it->gone)
+                if (!it->gone && last.value("depth") != "0")
                     all += response(it.key(), *it, false);
             return say(s, 207, multi(all));
         }
@@ -256,7 +317,7 @@ private:
             int upTo = revision;
             for (int i = 0; i < all.size(); ++i) {
                 if (page && i == page) {
-                    out += "<d:response><d:href>/cal/work/</d:href><d:status>HTTP/1.1 507 Insufficient Storage</d:status></d:response>";
+                    out += "<d:response><d:href>" + Work + "</d:href><d:status>HTTP/1.1 507 Insufficient Storage</d:status></d:response>";
                     upTo = all[i - 1].first;
                     break;
                 }
@@ -266,11 +327,11 @@ private:
         }
         if (method == "REPORT") {
             if (!multiget)
-                return say(s, 403);
+                return say(s, google ? 400 : 403);
             QByteArray out;
             static const QRegularExpression href(u"<d:href>([^<]*)</d:href>"_s);
             for (auto it = href.globalMatch(QString::fromUtf8(body)); it.hasNext();) {
-                const QByteArray name = it.next().captured(1).toUtf8();
+                const QByteArray name = it.next().captured(1).toUtf8().replace("me@", "me%40");
                 out += response(name, files.value(name, {{}, {}, 0, true}), true);
             }
             return say(s, 207, multi(out));
@@ -286,14 +347,14 @@ private:
         if (method == "DELETE") {
             if (!there)
                 return say(s, 404);
-            drop(path.mid(10));
+            drop(path.mid(Work.size()));
             return say(s, 204);
         }
         if (method == "PUT") {
             QByteArray data = body;
             if (rewrites)
                 data.replace("END:VEVENT", "X-SERVER:was here\r\nEND:VEVENT");
-            put(path.mid(10), data);
+            put(path.mid(Work.size()), data);
             return say(s, there ? 204 : 201, {}, tagOnPut && hasTags && !rewrites ? "ETag: " + tagOf(files[path]) + "\r\n" : QByteArray());
         }
         say(s, 405);

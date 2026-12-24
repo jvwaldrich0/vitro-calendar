@@ -38,7 +38,7 @@ Dav::Dav(const Kind &kind, QObject *parent)
 {
     m_net.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy); // the password goes nowhere by itself
     connect(&m_net, &QNetworkAccessManager::authenticationRequired, this, [this](QNetworkReply *reply, QAuthenticator *who) {
-        if (reply->property("asked").toBool() || !allowed(reply->url()))
+        if (!m_token.isEmpty() || reply->property("asked").toBool() || !allowed(reply->url()))
             return; // it was wrong, or it is for somebody else
         reply->setProperty("asked", true);
         who->setUser(m_user);
@@ -72,6 +72,8 @@ bool Dav::allowed(const QUrl &url) const
         return false;
     if (url.scheme() != "https"_L1 && m_url.scheme() == "https"_L1)
         return false;
+    if (!m_token.isEmpty())
+        return url.scheme() == m_url.scheme() && url.host() == m_url.host() && url.port() == m_url.port();
     if (url.host() == m_url.host())
         return true;
     // some have their files on another machine of the same house
@@ -87,7 +89,16 @@ void Dav::setServer(const QUrl &url, const QString &user, const QString &passwor
     m_user = user;
     m_password = password;
     m_plain = plain;
+    m_token.clear();
+    m_judge = {};
     m_net.clearAccessCache();
+}
+
+void Dav::setToken(const QUrl &url, const QString &token, const std::function<void(Answer &)> &judge)
+{
+    setServer(url, {}, {}, false);
+    m_token = token.toLatin1();
+    m_judge = judge;
 }
 
 void Dav::cancel()
@@ -126,6 +137,8 @@ void Dav::go(const QByteArray &method, const QUrl &url, const QList<QPair<QByteA
     request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
     for (const auto &[name, value] : headers)
         request.setRawHeader(name, value);
+    if (!m_token.isEmpty())
+        request.setRawHeader("Authorization", "Bearer " + m_token);
     QNetworkReply *reply = m_net.sendCustomRequest(request, method, body);
     reply->setParent(&m_net);
     auto *limit = new QTimer(reply);
@@ -167,6 +180,8 @@ void Dav::go(const QByteArray &method, const QUrl &url, const QList<QPair<QByteA
             answer.problem = tr("%1 can't be reached.").arg(url.host());
         else if (!answer.ok() && answer.code != 304)
             answer.problem = tr("%1 answered with the error %2.").arg(url.host()).arg(answer.code);
+        if (m_judge)
+            m_judge(answer);
         then(answer);
     });
 }
@@ -340,11 +355,15 @@ void Dav::discover(const std::function<void(const QString &, const QList<File> &
     (*next)({});
 }
 
+QByteArray Dav::describe() const
+{
+    return "<d:propfind xmlns:d=\"DAV:\" xmlns:c=\"" + m_kind.space + "\" xmlns:s=\"http://calendarserver.org/ns/\" xmlns:a=\"http://apple.com/ns/ical/\"><d:prop><d:resourcetype/><d:displayname/><d:current-user-privilege-set/><d:sync-token/><s:getctag/>"
+        "<a:calendar-color/><c:supported-calendar-component-set/></d:prop></d:propfind>";
+}
+
 void Dav::folders(const QString &home, const std::function<void(const QList<File> &, const Answer &)> &then)
 {
-    const QByteArray ask = "<d:propfind xmlns:d=\"DAV:\" xmlns:c=\"" + m_kind.space + "\" xmlns:s=\"http://calendarserver.org/ns/\" xmlns:a=\"http://apple.com/ns/ical/\"><d:prop><d:resourcetype/><d:displayname/><d:current-user-privilege-set/><d:sync-token/><s:getctag/>"
-        "<a:calendar-color/><c:supported-calendar-component-set/></d:prop></d:propfind>";
-    files("PROPFIND", QUrl(home), "1", ask, [this, then](const QList<File> &all, const QString &, const Answer &answer) {
+    files("PROPFIND", QUrl(home), "1", describe(), [this, then](const QList<File> &all, const QString &, const Answer &answer) {
         QList<File> out;
         for (File one : all)
             if (one.matches && one.code == 200) {
@@ -353,6 +372,11 @@ void Dav::folders(const QString &home, const std::function<void(const QList<File
             }
         then(out, answer);
     });
+}
+
+void Dav::folder(const QUrl &url, const std::function<void(const File &, const Answer &)> &then)
+{
+    files("PROPFIND", url, "0", describe(), [then](const QList<File> &all, const QString &, const Answer &answer) { then(all.value(0), answer); });
 }
 
 namespace

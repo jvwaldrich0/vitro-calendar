@@ -311,7 +311,7 @@ void Mirror::ask(const QString &method, const QVariantList &arguments, const std
 {
     auto message = QDBusMessage::createMethodCall(Name, Path, Name, method);
     message.setArguments(arguments);
-    static const QStringList slow{u"AddAccount"_s, u"SetPassword"_s, u"Import"_s, u"Look"_s, u"Export"_s}; // a server, a file, or the person who opens the keyring
+    static const QStringList slow{u"AddAccount"_s, u"SetPassword"_s, u"SignIn"_s, u"Import"_s, u"Look"_s, u"Export"_s}; // a server, a file, or the person who opens the keyring
     auto *watch = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(message, slow.contains(method) ? 600'000 : 10'000), this); // the bus starts the service if it has to
     connect(watch, &QDBusPendingCallWatcher::finished, this, [this, watch, then] {
         watch->deleteLater();

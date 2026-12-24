@@ -62,7 +62,7 @@ Item {
                 visible: row.head
                 anchors { left: parent.left; leftMargin: 8; right: state.left; bottom: parent.bottom; bottomMargin: 5 }
                 elide: Text.ElideRight
-                text: row.modelData.head ?? ""
+                text: (row.modelData.head ?? "") + (row.modelData.account?.looks ? " · " + qsTr("only to read") : "")
                 textFormat: Text.PlainText
                 color: Theme.dim
                 font.pixelSize: 11
@@ -109,5 +109,5 @@ Item {
         }
     }
     Thumb { list: list }
-    PillButton { anchors { left: parent.left; bottom: parent.bottom } implicitHeight: 30; glyph: "add"; text: qsTr("Calendar"); onClicked: side.app.addMenu(mapToItem(null, 0, -170)) }
+    PillButton { anchors { left: parent.left; bottom: parent.bottom } implicitHeight: 30; glyph: "add"; text: qsTr("Calendar"); onClicked: side.app.addMenu(mapToItem(null, 0, -210)) }
 }

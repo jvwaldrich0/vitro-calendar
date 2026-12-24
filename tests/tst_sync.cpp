@@ -1,138 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "keeper.h"
-#include "rig.h"
+#include "desk.h"
 
 #include <QCryptographicHash>
 #include <QDirIterator>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
-
-namespace
-{
-QByteArray vevent(const QByteArray &uid, const QByteArray &title, const QByteArray &day = "20260105")
-{
-    return ics("UID:" + uid + "\nDTSTART;TZID=America/Sao_Paulo:" + day + "T080000\nDTEND;TZID=America/Sao_Paulo:" + day + "T090000\nSUMMARY:" + title);
-}
-
-struct Desk {
-    QTemporaryDir own;
-    FakeClock clock;
-    FakeSecrets secrets;
-    std::unique_ptr<Store> store;
-    std::unique_ptr<Keeper> keeper;
-    std::unique_ptr<Sync> sync;
-    QString account;
-
-    Desk() { open(); }
-    void open()
-    {
-        sync.reset();
-        keeper.reset();
-        store.reset();
-        store = std::make_unique<Store>(own.path());
-        if (store->open(QDate(2025, 12, 24), clock.now) != Store::Fine)
-            qFatal("the storage was damaged");
-        keeper = std::make_unique<Keeper>(store.get(), &clock);
-        keeper->start();
-        sync = std::make_unique<Sync>(store.get(), &clock, &secrets);
-        sync->start();
-    }
-    QString add(const QString &url, const QJsonObject &more = {})
-    {
-        QJsonObject fields{{u"kind"_s, u"dav"_s}, {u"url"_s, url}, {u"user"_s, u"me"_s}, {u"password"_s, u"secret"_s}};
-        for (auto it = more.begin(); it != more.end(); ++it)
-            fields[it.key()] = it.value();
-        QString problem;
-        bool done = false;
-        sync->add(fields, [&](const QString &id, const QString &what, const QString &kind) {
-            account = id;
-            problem = kind.isEmpty() ? what : kind;
-            done = true;
-        });
-        if (!QTest::qWaitFor([&] { return done; }, 40'000))
-            qFatal("no answer about the account");
-        if (!account.isEmpty())
-            settle();
-        return problem;
-    }
-    void settle() // until it is quiet, with everything that it wants to do soon
-    {
-        const auto wait = [&] {
-            if (!QTest::qWaitFor([&] { return sync->status(account).state != "syncing"_L1; }, 20'000))
-                qFatal("the synchronization doesn't end");
-            QCoreApplication::processEvents();
-        };
-        wait();
-        for (int i = 0; i < 12 && sync->next() && sync->next() - clock.up <= 5 * Sync::Second; ++i) {
-            clock.up = qMax(clock.up, sync->next());
-            sync->check();
-            wait();
-        }
-    }
-    void round() // the next one by itself
-    {
-        clock.up += 20 * Sync::Minute;
-        clock.now += 20 * Sync::Minute;
-        sync->check();
-        settle();
-    }
-    QString work() const
-    {
-        const QList<Folder> all = store->folders();
-        for (const Folder &one : all)
-            if (one.account == account)
-                return one.id;
-        return {};
-    }
-    QStringList titles() const
-    {
-        QStringList out;
-        const QJsonArray all = keeper->events(QDate(2026, 1, 1), QDate(2026, 1, 31)).value("events"_L1).toArray();
-        for (const auto &one : all)
-            out << one["title"_L1].toString();
-        out.sort();
-        return out;
-    }
-    QPair<qint64, QString> find(const QString &title) const
-    {
-        const QJsonArray all = keeper->events(QDate(2026, 1, 1), QDate(2026, 1, 31)).value("events"_L1).toArray();
-        for (const auto &one : all)
-            if (one["title"_L1].toString() == title)
-                return {one["id"_L1].toInteger(), one["key"_L1].toString()};
-        return {};
-    }
-    void rename(const QString &from, const QString &to)
-    {
-        const auto [id, key] = find(from);
-        keeper->save({{u"id"_s, id}, {u"key"_s, key}, {u"title"_s, to}});
-        const QString problem = keeper->problem();
-        QVERIFY2(problem.isEmpty(), qPrintable(problem));
-    }
-    void remove(const QString &title)
-    {
-        const auto [id, key] = find(title);
-        keeper->remove(id, key, u"all"_s);
-        QCOMPARE(keeper->problem(), QString());
-    }
-    void make(const QString &title)
-    {
-        keeper->save({{u"title"_s, title}, {u"calendar"_s, work()}, {u"start"_s, u"2026-01-07T08:00"_s}, {u"end"_s, u"2026-01-07T09:00"_s}});
-        QCOMPARE(keeper->problem(), QString());
-    }
-    QStringList told() const
-    {
-        QStringList out;
-        const auto all = store->notices();
-        for (const auto &one : all)
-            out << one.kind;
-        out.sort();
-        return out;
-    }
-};
-
-const QByteArray Work = "/cal/work/";
-}
 
 class TstSync : public QObject
 {
@@ -146,8 +19,8 @@ private Q_SLOTS:
         Server server;
         server.put("a.ics", vevent("a", "A"));
         server.put("b.ics", vevent("b", "B"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         QCOMPARE(desk.titles(), (QStringList{u"A"_s, u"B"_s}));
         QCOMPARE(desk.store->folder(desk.work())->name, u"Work"_s);
         QCOMPARE(desk.store->folder(desk.work())->color, u"#112233"_s);
@@ -172,7 +45,7 @@ private Q_SLOTS:
         // nothing new is one small question
         server.log.clear();
         desk.round();
-        QCOMPARE(server.log.size(), 1);
+        QCOMPARE(server.log.size(), AsGoogle ? 3 : 1); // a token for the hour, the calendars and this one
         QCOMPARE(desk.told(), QStringList());
     }
 
@@ -195,8 +68,8 @@ private Q_SLOTS:
         server.multiget = !(all || what == "multiget"_L1);
         server.put("a.ics", vevent("a", "A"));
         server.put("b.ics", vevent("b", "B"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         desk.make(u"C"_s);
         desk.rename(u"A"_s, u"A2"_s);
         desk.remove(u"B"_s);
@@ -234,8 +107,8 @@ private Q_SLOTS:
         QFETCH(QStringList, here);
         Server server;
         server.put("a.ics", vevent("a", "A"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         server.put("a.ics", vevent("a", "Theirs"));
         desk.rename(u"A"_s, u"Mine"_s);
         desk.settle();
@@ -263,8 +136,8 @@ private Q_SLOTS:
     {
         Server server;
         server.put("a.ics", vevent("a", "A"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         desk.rename(u"A"_s, u"Same"_s);
         server.put("a.ics", vevent("a", "Same"));
         desk.settle();
@@ -286,8 +159,8 @@ private Q_SLOTS:
         Server server;
         server.put("a.ics", vevent("a", "A"));
         server.put("b.ics", vevent("b", "B"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         // deleted here, changed there: the change stays
         server.put("a.ics", vevent("a", "New there"));
         desk.remove(u"A"_s);
@@ -313,8 +186,8 @@ private Q_SLOTS:
     {
         Server server;
         server.put("a.ics", ics("UID:a\nDTSTART:20260105T080000Z\nSUMMARY:A\nX-THEIRS;ODD=\"a:b\":kept ;, as it is\nCATEGORIES:one,two\nGEO:1.5;2.5\nCOLOR:red\nBEGIN:X-PART\nX-DEEP:1\nEND:X-PART"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         desk.rename(u"A"_s, u"B"_s);
         desk.settle();
         const QByteArray now = server.data("a.ics");
@@ -326,8 +199,8 @@ private Q_SLOTS:
     {
         Server server;
         server.put("a.ics", vevent("a", "A"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         const quint16 port = server.serverPort();
         server.off();
         desk.make(u"One"_s);
@@ -374,8 +247,8 @@ private Q_SLOTS:
         server.tagOnPut = at % 2;
         for (const char *one : {"a", "b", "c", "d"})
             server.put(QByteArray(one) + ".ics", vevent(one, QByteArray(one).toUpper()));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         desk.make(u"New1"_s);
         desk.make(u"New2"_s);
         desk.rename(u"A"_s, u"A2"_s);
@@ -389,9 +262,9 @@ private Q_SLOTS:
                 return false;
             if (how == "after"_L1 && (method == "PUT" || method == "DELETE")) { // it was done, and nobody hears of it
                 if (method == "PUT")
-                    server.put(path.mid(10), body);
+                    server.put(path.mid(Work.size()), body);
                 else
-                    server.drop(path.mid(10));
+                    server.drop(path.mid(Work.size()));
             }
             if (how == "500"_L1 || how == "503"_L1)
                 server.say(s, how.toInt(), {}, "Retry-After: 120\r\n");
@@ -422,8 +295,8 @@ private Q_SLOTS:
             Server server;
             server.put("a.ics", vevent("a", "A"));
             server.put("b.ics", vevent("b", "B"));
-            Desk desk;
-            QCOMPARE(desk.add(server.url()), QString());
+            Desk desk(&server);
+            QCOMPARE(desk.add(server), QString());
             desk.make(u"New"_s);
             desk.rename(u"A"_s, u"A2"_s);
             desk.remove(u"B"_s);
@@ -445,8 +318,8 @@ private Q_SLOTS:
     {
         Server server;
         server.put("a.ics", vevent("a", "A"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         desk.make(u"New"_s);
         desk.rename(u"A"_s, u"A2"_s);
         server.trick = [&](QTcpSocket *, const QByteArray &method, const QByteArray &path, const QByteArray &) {
@@ -470,8 +343,8 @@ private Q_SLOTS:
         server.hasSync = false;
         for (int i = 0; i < 20; ++i)
             server.put(QByteArray::number(i) + ".ics", vevent(QByteArray::number(i), "E" + QByteArray::number(i)));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         QCOMPARE(desk.titles().size(), 20);
         const auto files = server.files;
         // 1. an empty list, and the files are there: nothing goes away, whatever the person says
@@ -518,8 +391,8 @@ private Q_SLOTS:
             server.hasSync = sync;
             for (int i = 0; i < 8; ++i)
                 server.put(QByteArray::number(i) + ".ics", vevent("u" + QByteArray::number(i), "E" + QByteArray::number(i)));
-            Desk desk;
-            QCOMPARE(desk.add(server.url()), QString());
+            Desk desk(&server);
+            QCOMPARE(desk.add(server), QString());
             for (int i = 0; i < 8; ++i)
                 server.drop(QByteArray::number(i) + ".ics");
             desk.round();
@@ -540,13 +413,13 @@ private Q_SLOTS:
         server.hasSync = false;
         for (const char *one : {"a", "b", "c", "d"})
             server.put(QByteArray(one) + ".ics", vevent(one, one));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         server.trick = [&](QTcpSocket *s, const QByteArray &method, const QByteArray &path, const QByteArray &) {
             if (method != "PROPFIND" || path != Work)
                 return false;
-            server.say(s, 207, Server::multi("<d:response><d:href>/cal/work/a.ics</d:href><d:propstat><d:prop><d:getetag>" + server.files[Work + "a.ics"].tag + "</d:getetag></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
-                                             "<d:response><d:href>/cal/work/b.ics</d:href><d:propstat><d:prop><d:getetag>" + server.files[Work + "b.ics"].tag + "</d:getetag></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"));
+            server.say(s, 207, Server::multi("<d:response><d:href>" + Work + "a.ics</d:href><d:propstat><d:prop><d:getetag>" + server.files[Work + "a.ics"].tag + "</d:getetag></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+                                             "<d:response><d:href>" + Work + "b.ics</d:href><d:propstat><d:prop><d:getetag>" + server.files[Work + "b.ics"].tag + "</d:getetag></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"));
             return true;
         };
         ++server.revision;
@@ -564,8 +437,8 @@ private Q_SLOTS:
         server.put("a.ics", vevent("a", "A"));
         server.put("b.ics", vevent("b", "B"));
         server.put("c.ics", vevent("c", "C"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         server.put("a.ics", vevent("a", "A2"));
         server.drop("b.ics");
         server.oldest = server.revision;
@@ -578,22 +451,22 @@ private Q_SLOTS:
     {
         Server server;
         server.page = 7;
-        Desk desk;
+        Desk desk(&server);
         server.put("first.ics", vevent("first", "first"));
-        QCOMPARE(desk.add(server.url()), QString());
+        QCOMPARE(desk.add(server), QString());
         for (int i = 0; i < 130; ++i)
             server.put(QByteArray::number(i) + ".ics", vevent(QByteArray::number(i), QByteArray::number(i)));
         desk.round();
         QCOMPARE(desk.titles().size(), 131);
-        QVERIFY(server.asked("GET") == 0);
+        QVERIFY(std::none_of(server.log.begin(), server.log.end(), [](const QByteArray &one) { return one.startsWith("GET ") && one.endsWith(".ics"); }));
     }
 
     void calendarGone()
     {
         Server server;
         server.put("a.ics", vevent("a", "A"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         server.calendar = false;
         desk.round();
         QCOMPARE(desk.titles(), QStringList{u"A"_s});
@@ -614,8 +487,8 @@ private Q_SLOTS:
     void refusedOne()
     {
         Server server;
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         server.trick = [&](QTcpSocket *s, const QByteArray &method, const QByteArray &, const QByteArray &body) {
             if (method != "PUT" || !body.contains("Bad"))
                 return false;
@@ -628,7 +501,7 @@ private Q_SLOTS:
         for (int i = 0; i < 3; ++i)
             desk.round();
         QCOMPARE(server.count(), 1);
-        QCOMPARE(server.asked("PUT"), 2); // not again and again
+        QCOMPARE(server.asked("PUT"), AsGoogle ? 4 : 2); // not again and again
         QCOMPARE(desk.titles(), (QStringList{u"Bad"_s, u"Good"_s}));
         QCOMPARE(desk.keeper->refused().size(), 1);
         QCOMPARE(desk.told(), QStringList{u"refused"_s});
@@ -642,8 +515,8 @@ private Q_SLOTS:
     {
         Server server;
         server.put("a.ics", vevent("a", "A"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         server.trick = [&](QTcpSocket *s, const QByteArray &method, const QByteArray &, const QByteArray &) {
             if (method != "PUT")
                 return false;
@@ -663,8 +536,8 @@ private Q_SLOTS:
         Server server;
         server.writable = false;
         server.put("a.ics", vevent("a", "A"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         const auto [id, key] = desk.find(u"A"_s);
         desk.keeper->save({{u"id"_s, id}, {u"key"_s, key}, {u"title"_s, u"B"_s}});
         QVERIFY(!desk.keeper->problem().isEmpty());
@@ -675,8 +548,8 @@ private Q_SLOTS:
     {
         Server server;
         server.put("a.ics", ics("UID:a\nDTSTART:20260105T080000Z\nSUMMARY:A\nORGANIZER;CN=Ana:mailto:ana@example.org\nATTENDEE;PARTSTAT=NEEDS-ACTION;CN=\"Rui, R.\":mailto:rui@example.org"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         const auto [id, key] = desk.find(u"A"_s);
         const QJsonObject one = desk.keeper->event(id, key);
         QCOMPARE(one.value("why"_L1).toString(), u"invitation"_s);
@@ -694,8 +567,8 @@ private Q_SLOTS:
         Server server;
         server.put("a.ics", vevent("a", "A"));
         server.put("b.ics", vevent("b", "B"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         server.put("a.ics", "<html>oops</html>");
         server.put("b.ics", vevent("b", "B2"));
         server.put("t.ics", "BEGIN:VCALENDAR\r\nBEGIN:VTODO\r\nUID:t\r\nSUMMARY:Task\r\nEND:VTODO\r\nEND:VCALENDAR\r\n");
@@ -706,6 +579,8 @@ private Q_SLOTS:
 
     void password()
     {
+        if (AsGoogle)
+            QSKIP("not of Google");
         Server server;
         Desk desk;
         QVERIFY(desk.add(server.url(), {{u"password"_s, u"wrong"_s}}).contains("name and password"_L1));
@@ -749,6 +624,8 @@ private Q_SLOTS:
 
     void whereThePasswordGoes()
     {
+        if (AsGoogle)
+            QSKIP("not of Google");
         Desk desk;
         QCOMPARE(desk.add(u"http://example.invalid/dav"_s), u"plain"_s); // not without asking
         QCOMPARE(Dav::address(u"cloud.example.org"_s), QUrl(u"https://cloud.example.org/"_s));
@@ -788,10 +665,12 @@ private Q_SLOTS:
 
     void movedServer()
     {
+        if (AsGoogle)
+            QSKIP("not of Google");
         Server server;
         server.put("a.ics", vevent("a", "A"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         server.trick = [&](QTcpSocket *s, const QByteArray &, const QByteArray &path, const QByteArray &) {
             if (path.startsWith("/new/")) {
                 return false;
@@ -808,6 +687,8 @@ private Q_SLOTS:
 
     void discovery()
     {
+        if (AsGoogle)
+            QSKIP("not of Google");
         Server server;
         for (const QString &path : {u"/"_s, u"/dav/"_s, u"/me/"_s, u"/cal/"_s, u"/cal/work/"_s}) {
             Desk desk;
@@ -826,6 +707,8 @@ private Q_SLOTS:
 
     void hostileXml()
     {
+        if (AsGoogle)
+            QSKIP("not of Google");
         bool ok = true;
         QByteArray bomb = "<?xml version=\"1.0\"?><!DOCTYPE x [<!ENTITY a \"aaaaaaaaaa\">";
         for (char c = 'b'; c < 'l'; ++c)
@@ -843,8 +726,8 @@ private Q_SLOTS:
     {
         Server server;
         server.put("a.ics", vevent("a", "A"));
-        Desk desk;
-        QCOMPARE(desk.add(server.url()), QString());
+        Desk desk(&server);
+        QCOMPARE(desk.add(server), QString());
         server.trick = [&](QTcpSocket *s, const QByteArray &, const QByteArray &, const QByteArray &) {
             s->write("HTTP/1.1 207 X\r\nContent-Length: 4000000000\r\n\r\n");
             const auto more = [s] {
@@ -864,6 +747,8 @@ private Q_SLOTS:
 
     void feed()
     {
+        if (AsGoogle)
+            QSKIP("not of Google");
         Server server;
         QByteArray body = "BEGIN:VCALENDAR\r\nX-WR-CALNAME:Matches\r\n";
         const auto some = [&](int from, int to) {
@@ -949,10 +834,10 @@ private Q_SLOTS:
         Server server;
         for (int i = 0; i < 10'000; ++i)
             server.put(QByteArray::number(i) + ".ics", vevent(QByteArray::number(i), QByteArray::number(i)));
-        Desk desk;
+        Desk desk(&server);
         QElapsedTimer time;
         time.start();
-        QCOMPARE(desk.add(server.url()), QString());
+        QCOMPARE(desk.add(server), QString());
         const qint64 first = time.restart();
         server.put("7.ics", vevent("7", "seven"));
         desk.round();

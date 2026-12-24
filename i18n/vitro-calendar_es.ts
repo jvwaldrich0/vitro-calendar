@@ -39,14 +39,22 @@
         <translation>Conectado</translation>
     </message>
     <message>
-        <location filename="../qml/AccountSheet.qml" line="48"/>
         <source>The address of an .ics file, like the ones for holidays, for a team, or the “secret address in iCal format” of Google Calendar. It is read every hour and can&apos;t be changed from here.</source>
         <translation>La dirección de un archivo .ics, como los de festivos, los de un equipo, o la “dirección secreta en formato iCal” de Google Calendar. Se lee cada hora y no se puede cambiar desde aquí.</translation>
     </message>
     <message>
-        <location filename="../qml/AccountSheet.qml" line="50"/>
         <source>Any server with CalDAV: Nextcloud, Fastmail, iCloud, Radicale and others. The address of the site is enough. With login in two steps, make a password for this app on the site. Google only lets registered apps in: use its secret address instead.</source>
         <translation>Cualquier servidor con CalDAV: Nextcloud, Fastmail, iCloud, Radicale y otros. Basta la dirección del sitio. Con acceso en dos pasos, crea en el sitio una contraseña para esta app. Google solo acepta apps registradas: usa su dirección secreta.</translation>
+    </message>
+    <message>
+        <location filename="../qml/AccountSheet.qml" line="48"/>
+        <source>The address of an .ics file, like the ones for holidays, for a team, or the “secret address in iCal format” of a Google calendar. It is read every hour and can&apos;t be changed from here.</source>
+        <translation>La dirección de un archivo .ics, como los de festivos, los de un equipo, o la “dirección secreta en formato iCal” de un calendario de Google. Se lee cada hora y no se puede cambiar desde aquí.</translation>
+    </message>
+    <message>
+        <location filename="../qml/AccountSheet.qml" line="50"/>
+        <source>Any server with CalDAV: Nextcloud, Fastmail, iCloud, Radicale and others. The address of the site is enough. With login in two steps, make a password for this app on the site.</source>
+        <translation>Cualquier servidor con CalDAV: Nextcloud, Fastmail, iCloud, Radicale y otros. Basta la dirección del sitio. Con acceso en dos pasos, crea en el sitio una contraseña para esta app.</translation>
     </message>
     <message>
         <location filename="../qml/AccountSheet.qml" line="52"/>
@@ -278,47 +286,47 @@
 <context>
     <name>Dav</name>
     <message>
-        <location filename="../src/dav.cpp" line="116"/>
+        <location filename="../src/dav.cpp" line="128"/>
         <source>The server points to another one, %1. The password wasn&apos;t sent there.</source>
         <translation>El servidor apunta a otro, %1. La contraseña no se envió allí.</translation>
     </message>
     <message>
-        <location filename="../src/dav.cpp" line="116"/>
+        <location filename="../src/dav.cpp" line="128"/>
         <source>The connection to %1 isn&apos;t encrypted.</source>
         <translation>La conexión con %1 no está cifrada.</translation>
     </message>
     <message>
-        <location filename="../src/dav.cpp" line="149"/>
+        <location filename="../src/dav.cpp" line="163"/>
         <source>The server sends this from one address to another.</source>
         <translation>El servidor manda esto de una dirección a otra.</translation>
     </message>
     <message>
-        <location filename="../src/dav.cpp" line="162"/>
+        <location filename="../src/dav.cpp" line="176"/>
         <source>The server doesn&apos;t accept this name and password.</source>
         <translation>El servidor no acepta este usuario y contraseña.</translation>
     </message>
     <message>
-        <location filename="../src/dav.cpp" line="164"/>
+        <location filename="../src/dav.cpp" line="178"/>
         <source>The certificate of %1 isn&apos;t right: %2</source>
         <translation>El certificado de %1 no es correcto: %2</translation>
     </message>
     <message>
-        <location filename="../src/dav.cpp" line="166"/>
+        <location filename="../src/dav.cpp" line="180"/>
         <source>%1 can&apos;t be reached.</source>
         <translation>No se puede llegar a %1.</translation>
     </message>
     <message>
-        <location filename="../src/dav.cpp" line="168"/>
+        <location filename="../src/dav.cpp" line="182"/>
         <source>%1 answered with the error %2.</source>
         <translation>%1 respondió con el error %2.</translation>
     </message>
     <message>
-        <location filename="../src/dav.cpp" line="283"/>
+        <location filename="../src/dav.cpp" line="299"/>
         <source>%1 didn&apos;t answer as a calendar server does.</source>
         <translation>%1 no respondió como un servidor de calendarios.</translation>
     </message>
     <message>
-        <location filename="../src/dav.cpp" line="308"/>
+        <location filename="../src/dav.cpp" line="324"/>
         <source>There are no calendars at this address.</source>
         <translation>No hay calendarios en esta dirección.</translation>
     </message>
@@ -582,6 +590,182 @@
     </message>
 </context>
 <context>
+    <name>Google</name>
+    <message>
+        <location filename="../src/google.cpp" line="41"/>
+        <source>This client is for a web site. Create one of the type “Desktop app”.</source>
+        <translation>Este cliente es para un sitio web. Crea uno del tipo “App de escritorio”.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="44"/>
+        <source>This isn&apos;t the file of a client ID from Google.</source>
+        <translation>Este no es el archivo de un ID de cliente de Google.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="62"/>
+        <source>Nobody signed in within ten minutes.</source>
+        <translation>Nadie entró en diez minutos.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="75"/>
+        <location filename="../src/google.cpp" line="185"/>
+        <source>Google doesn&apos;t accept the sign-in any more. Sign in again: the changes made here wait.</source>
+        <translation>Google ya no acepta este acceso. Entra de nuevo: los cambios hechos aquí esperan.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="78"/>
+        <source>The CalDAV API and the Google Calendar API have to be enabled in your project of Google Cloud.</source>
+        <translation>La CalDAV API y la Google Calendar API deben estar activadas en tu proyecto de Google Cloud.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="81"/>
+        <source>Google doesn&apos;t allow this now. It is tried again later.</source>
+        <translation>Google no permite esto ahora. Se intentará de nuevo más tarde.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="83"/>
+        <source>Google asks to wait. It is tried again later.</source>
+        <translation>Google pide esperar. Se intentará de nuevo más tarde.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="153"/>
+        <location filename="../src/google.cpp" line="156"/>
+        <source>This isn&apos;t the answer that Vitro Calendar waits for.</source>
+        <translation>Esta no es la respuesta que espera Vitro Calendar.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="157"/>
+        <source>Nothing was connected. You can close this page.</source>
+        <translation>No se conectó nada. Puedes cerrar esta página.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="157"/>
+        <source>You can close this page and go back to Vitro Calendar.</source>
+        <translation>Puedes cerrar esta página y volver a Vitro Calendar.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="166"/>
+        <source>The administrator of this account doesn&apos;t allow it.</source>
+        <translation>El administrador de esta cuenta no lo permite.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="166"/>
+        <location filename="../src/google.cpp" line="196"/>
+        <source>Access to the calendars wasn&apos;t allowed.</source>
+        <translation>No se permitió el acceso a los calendarios.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="166"/>
+        <location filename="../src/google.cpp" line="190"/>
+        <source>Google answered: %1</source>
+        <translation>Google respondió: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="188"/>
+        <source>Google doesn&apos;t know this client ID with this secret.</source>
+        <translation>Google no conoce este ID de cliente con este secreto.</translation>
+    </message>
+    <message>
+        <location filename="../src/google.cpp" line="193"/>
+        <location filename="../src/google.cpp" line="233"/>
+        <source>The answer of Google can&apos;t be understood.</source>
+        <translation>No se entiende la respuesta de Google.</translation>
+    </message>
+</context>
+<context>
+    <name>GoogleSheet</name>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="19"/>
+        <source>Sign in again</source>
+        <translation>Entrar de nuevo</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="34"/>
+        <source>Connected</source>
+        <translation>Conectado</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="65"/>
+        <source>The file from Google</source>
+        <translation>El archivo de Google</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="65"/>
+        <source>All files (*)</source>
+        <translation>Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="70"/>
+        <source>Your browser opens, and Google asks if Vitro Calendar may see and change your calendars.</source>
+        <translation>Se abre el navegador, y Google pregunta si Vitro Calendar puede ver y cambiar tus calendarios.</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="71"/>
+        <source>Google only lets in programs that are registered, and here the registration is yours: a client ID of the type “Desktop app”, free. If you have one, choose the file that Google gave you. If not, &lt;a href=&quot;%1&quot;&gt;make one at Google&lt;/a&gt;, enable the &lt;a href=&quot;%2&quot;&gt;Google Calendar API&lt;/a&gt; and the &lt;a href=&quot;%3&quot;&gt;CalDAV API&lt;/a&gt; in the same project, and download its file.</source>
+        <translation>Google solo deja entrar programas registrados, y aquí el registro es tuyo: un ID de cliente del tipo “App de escritorio”, gratis. Si ya tienes uno, elige el archivo que Google te dio. Si no, &lt;a href="%1"&gt;crea uno en Google&lt;/a&gt;, activa la &lt;a href="%2"&gt;Google Calendar API&lt;/a&gt; y la &lt;a href="%3"&gt;CalDAV API&lt;/a&gt; en el mismo proyecto, y descarga su archivo.</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="75"/>
+        <source>Client ID</source>
+        <translation>ID de cliente</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="76"/>
+        <source>Client secret</source>
+        <translation>Secreto del cliente</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="77"/>
+        <source>Your browser is open: choose the account there and allow it. This goes on by itself after that.</source>
+        <translation>El navegador está abierto: elige la cuenta y permítelo. Después, aquí sigue solo.</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="78"/>
+        <source>Did Google refuse, because of the company of the account? Then it can be connected only to read: you see the events, and nothing is changed there.</source>
+        <translation>¿Google lo rechazó, por la empresa de la cuenta? Entonces se puede conectar solo para leer: ves los eventos, y allí no se cambia nada.</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="79"/>
+        <source>Only to read</source>
+        <translation>Solo para leer</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="80"/>
+        <source>The sign-in goes to the keyring of the system, and to Google only.</source>
+        <translation>El acceso va al llavero del sistema, y solo a Google.</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="83"/>
+        <source>Open the browser</source>
+        <translation>Abrir el navegador</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="84"/>
+        <source>Choose the file…</source>
+        <translation>Elegir el archivo…</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="85"/>
+        <source>Connect</source>
+        <translation>Conectar</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="86"/>
+        <source>Type it</source>
+        <translation>Escribirlo</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="87"/>
+        <source>Open the browser again</source>
+        <translation>Abrir el navegador de nuevo</translation>
+    </message>
+    <message>
+        <location filename="../qml/GoogleSheet.qml" line="88"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
     <name>ImportSheet</name>
     <message>
         <location filename="../qml/ImportSheet.qml" line="18"/>
@@ -835,257 +1019,279 @@
         <translation>Escribir la contraseña</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="36"/>
+        <location filename="../qml/Main.qml" line="38"/>
         <source>The server didn&apos;t accept %1. %2</source>
         <translation>El servidor no aceptó %1. %2</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="36"/>
+        <location filename="../qml/Main.qml" line="38"/>
         <source>Try again</source>
         <translation>Intentar de nuevo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="40"/>
+        <location filename="../qml/Main.qml" line="34"/>
+        <location filename="../qml/Main.qml" line="195"/>
+        <source>Sign in again</source>
+        <translation>Entrar de nuevo</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="36"/>
+        <source>Open its page</source>
+        <translation>Abrir la página</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="42"/>
         <source>There are too many events here to show all of them.</source>
         <translation>Hay demasiados eventos aquí para mostrarlos todos.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="107"/>
+        <location filename="../qml/Main.qml" line="109"/>
         <source>This event isn&apos;t there any more.</source>
         <translation>Este evento ya no existe.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="111"/>
+        <location filename="../qml/Main.qml" line="113"/>
         <source>There is no calendar that can be changed.</source>
         <translation>No hay ningún calendario que se pueda cambiar.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="119"/>
+        <location filename="../qml/Main.qml" line="121"/>
         <source>Undo</source>
         <translation>Deshacer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="125"/>
+        <location filename="../qml/Main.qml" line="127"/>
         <source>Undone</source>
         <translation>Deshecho</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="128"/>
+        <location filename="../qml/Main.qml" line="130"/>
         <source>Only this one</source>
         <translation>Solo este</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="128"/>
+        <location filename="../qml/Main.qml" line="130"/>
         <source>This one and the next ones</source>
         <translation>Este y los siguientes</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="128"/>
+        <location filename="../qml/Main.qml" line="130"/>
         <source>All of them</source>
         <translation>Todos</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="143"/>
+        <location filename="../qml/Main.qml" line="145"/>
         <source>Changed days of this series</source>
         <translation>Días cambiados de esta serie</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="143"/>
+        <location filename="../qml/Main.qml" line="145"/>
         <source>%n day(s) of it had a change of their own, which this takes away.</source>
         <translation><numerusform>%n día tenía un cambio propio, que se pierde con esto.</numerusform><numerusform>%n días tenían cambios propios, que se pierden con esto.</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="143"/>
+        <location filename="../qml/Main.qml" line="145"/>
         <source>Change all the same</source>
         <translation>Cambiar de todos modos</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="145"/>
+        <location filename="../qml/Main.qml" line="147"/>
         <source>Saved</source>
         <translation>Guardado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="145"/>
+        <location filename="../qml/Main.qml" line="147"/>
         <source>Created</source>
         <translation>Creado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="148"/>
+        <location filename="../qml/Main.qml" line="150"/>
         <source>Change a series</source>
         <translation>Cambiar una serie</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="165"/>
+        <location filename="../qml/Main.qml" line="167"/>
         <source>This event can&apos;t be changed.</source>
         <translation>Este evento no se puede cambiar.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="166"/>
+        <location filename="../qml/Main.qml" line="168"/>
         <source>Deleted: %1</source>
         <translation>Eliminado: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="167"/>
+        <location filename="../qml/Main.qml" line="169"/>
         <source>Delete from a series</source>
         <translation>Eliminar de una serie</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="171"/>
+        <location filename="../qml/Main.qml" line="173"/>
         <source>Open in Vitro Tasks</source>
         <translation>Abrir en Vitro Tasks</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="172"/>
+        <location filename="../qml/Main.qml" line="174"/>
         <source>Open</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="172"/>
+        <location filename="../qml/Main.qml" line="174"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="173"/>
+        <location filename="../qml/Main.qml" line="175"/>
         <source>Join the meeting</source>
         <translation>Entrar en la reunión</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="174"/>
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="176"/>
+        <location filename="../qml/Main.qml" line="192"/>
         <source>Delete</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="183"/>
+        <location filename="../qml/Main.qml" line="185"/>
         <source>New calendar here</source>
         <translation>Nuevo calendario aquí</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="183"/>
+        <location filename="../qml/Main.qml" line="185"/>
         <source>Account of a server</source>
         <translation>Cuenta de un servidor</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="184"/>
+        <location filename="../qml/Main.qml" line="186"/>
         <source>Calendar from an address</source>
         <translation>Calendario de una dirección</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="184"/>
-        <location filename="../qml/Main.qml" line="188"/>
+        <location filename="../qml/Main.qml" line="186"/>
+        <location filename="../qml/Main.qml" line="190"/>
         <source>Import a file</source>
         <translation>Importar un archivo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="188"/>
+        <location filename="../qml/Main.qml" line="190"/>
         <source>Color</source>
         <translation>Color</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="188"/>
+        <location filename="../qml/Main.qml" line="190"/>
         <source>Name and color</source>
         <translation>Nombre y color</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="188"/>
+        <location filename="../qml/Main.qml" line="190"/>
         <source>Export</source>
         <translation>Exportar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="189"/>
-        <location filename="../qml/Main.qml" line="194"/>
+        <location filename="../qml/Main.qml" line="191"/>
+        <location filename="../qml/Main.qml" line="196"/>
         <source>Take away</source>
         <translation>Quitar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="192"/>
         <source>Delete %1</source>
         <translation>Eliminar %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="192"/>
         <source>It has %n event(s). A copy of everything is made before.</source>
         <translation><numerusform>Tiene %n evento. Antes se hace una copia de todo.</numerusform><numerusform>Tiene %n eventos. Antes se hace una copia de todo.</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="192"/>
         <source>Delete it</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="193"/>
+        <location filename="../qml/Main.qml" line="195"/>
         <source>Synchronize now</source>
         <translation>Sincronizar ahora</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="193"/>
+        <location filename="../qml/Main.qml" line="195"/>
         <source>Change the password</source>
         <translation>Cambiar la contraseña</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="197"/>
+        <location filename="../qml/Main.qml" line="195"/>
+        <source>Allow changes</source>
+        <translation>Permitir cambios</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="199"/>
         <source>Take %1 away</source>
         <translation>Quitar %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="197"/>
+        <location filename="../qml/Main.qml" line="199"/>
         <source>%n change(s) didn&apos;t get to the server yet, and would be lost.</source>
         <translation><numerusform>%n cambio aún no llegó al servidor y se perdería.</numerusform><numerusform>%n cambios aún no llegaron al servidor y se perderían.</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="197"/>
+        <location filename="../qml/Main.qml" line="199"/>
         <source>Its events and its password leave this computer. On the server nothing changes.</source>
         <translation>Sus eventos y su contraseña salen de este ordenador. En el servidor no cambia nada.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="197"/>
+        <location filename="../qml/Main.qml" line="199"/>
         <source>Take it away</source>
         <translation>Quitar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="277"/>
+        <location filename="../qml/Main.qml" line="199"/>
+        <source>Its events leave this computer, and the permission is given back to Google. In your account there nothing changes.</source>
+        <translation>Sus eventos salen de este ordenador, y el permiso se devuelve a Google. En tu cuenta allí no cambia nada.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="279"/>
         <source>Before</source>
         <translation>Antes</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="278"/>
-        <location filename="../qml/Main.qml" line="279"/>
+        <location filename="../qml/Main.qml" line="280"/>
+        <location filename="../qml/Main.qml" line="281"/>
         <source>Today</source>
         <translation>Hoy</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="280"/>
+        <location filename="../qml/Main.qml" line="282"/>
         <source>After</source>
         <translation>Después</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="318"/>
+        <location filename="../qml/Main.qml" line="320"/>
         <source>Calendars</source>
         <translation>Calendarios</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="319"/>
+        <location filename="../qml/Main.qml" line="321"/>
         <source>Search</source>
         <translation>Buscar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="320"/>
-        <location filename="../qml/Main.qml" line="434"/>
+        <location filename="../qml/Main.qml" line="322"/>
+        <location filename="../qml/Main.qml" line="436"/>
         <source>Preferences</source>
         <translation>Preferencias</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="321"/>
+        <location filename="../qml/Main.qml" line="323"/>
         <source>New event</source>
         <translation>Nuevo evento</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="346"/>
+        <location filename="../qml/Main.qml" line="348"/>
         <source>(and %n more)</source>
         <translation><numerusform>(y %n más)</numerusform><numerusform>(y %n más)</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="349"/>
+        <location filename="../qml/Main.qml" line="351"/>
         <source>I saw it</source>
         <translation>Visto</translation>
     </message>
@@ -1472,6 +1678,11 @@
     </message>
     <message>
         <location filename="../qml/Say.qml" line="74"/>
+        <source>The Google account left this computer, but Google couldn&apos;t be told. You can take the permission back yourself, at myaccount.google.com/connections.</source>
+        <translation>La cuenta de Google salió de este ordenador, pero no se pudo avisar a Google. Puedes retirar el permiso en myaccount.google.com/connections.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Say.qml" line="75"/>
         <source>The calendar %1 isn&apos;t on the server any more. What it had was kept here.</source>
         <translation>El calendario %1 ya no está en el servidor. Lo que tenía se conservó aquí.</translation>
     </message>
@@ -1517,6 +1728,11 @@
         <translation>Tareas</translation>
     </message>
     <message>
+        <location filename="../qml/Side.qml" line="65"/>
+        <source>only to read</source>
+        <translation>solo para leer</translation>
+    </message>
+    <message>
         <location filename="../qml/Side.qml" line="104"/>
         <source>Synchronized: %1</source>
         <translation>Sincronizado: %1</translation>
@@ -1540,50 +1756,75 @@
 <context>
     <name>Sync</name>
     <message>
-        <location filename="../src/sync.cpp" line="227"/>
+        <location filename="../src/sync.cpp" line="239"/>
         <source>It couldn&apos;t be written to the disk: %1</source>
         <translation>No se pudo escribir en el disco: %1</translation>
     </message>
     <message>
-        <location filename="../src/sync.cpp" line="248"/>
+        <location filename="../src/sync.cpp" line="266"/>
         <source>There is no password for it in the keyring.</source>
         <translation>No hay contraseña para ella en el llavero.</translation>
     </message>
     <message>
-        <location filename="../src/sync.cpp" line="728"/>
+        <location filename="../src/sync.cpp" line="377"/>
+        <source>The sign-in isn&apos;t in the keyring any more. Sign in again.</source>
+        <translation>El acceso ya no está en el llavero. Entra de nuevo.</translation>
+    </message>
+    <message>
+        <location filename="../src/sync.cpp" line="832"/>
         <source>Its address isn&apos;t in the keyring any more.</source>
         <translation>Su dirección ya no está en el llavero.</translation>
     </message>
     <message>
-        <location filename="../src/sync.cpp" line="852"/>
+        <location filename="../src/sync.cpp" line="956"/>
         <source>This isn&apos;t the address of a calendar.</source>
         <translation>Esta no es la dirección de un calendario.</translation>
     </message>
     <message>
-        <location filename="../src/sync.cpp" line="854"/>
+        <location filename="../src/sync.cpp" line="958"/>
         <source>The connection to %1 isn&apos;t encrypted: others in the network can read the password and the events.</source>
         <translation>La conexión con %1 no está cifrada: otras personas en la red pueden leer la contraseña y los eventos.</translation>
     </message>
     <message>
-        <location filename="../src/sync.cpp" line="857"/>
-        <location filename="../src/sync.cpp" line="920"/>
+        <location filename="../src/sync.cpp" line="961"/>
+        <location filename="../src/sync.cpp" line="1024"/>
         <source>The name and the password are missing.</source>
         <translation>Faltan el usuario y la contraseña.</translation>
     </message>
     <message>
-        <location filename="../src/sync.cpp" line="871"/>
+        <location filename="../src/sync.cpp" line="975"/>
         <source>There is no calendar at this address.</source>
         <translation>No hay ningún calendario en esta dirección.</translation>
     </message>
     <message>
-        <location filename="../src/sync.cpp" line="883"/>
+        <location filename="../src/sync.cpp" line="987"/>
         <source>There are no calendars at this address.</source>
         <translation>No hay calendarios en esta dirección.</translation>
     </message>
     <message>
-        <location filename="../src/sync.cpp" line="891"/>
+        <location filename="../src/sync.cpp" line="995"/>
         <source>It is here already: %1</source>
         <translation>Ya está aquí: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/sync.cpp" line="1102"/>
+        <source>The client ID is missing.</source>
+        <translation>Falta el ID de cliente.</translation>
+    </message>
+    <message>
+        <location filename="../src/sync.cpp" line="1114"/>
+        <source>This computer doesn&apos;t let the browser answer.</source>
+        <translation>Este ordenador no deja que el navegador responda.</translation>
+    </message>
+    <message>
+        <location filename="../src/sync.cpp" line="1128"/>
+        <source>The answer of Google can&apos;t be understood.</source>
+        <translation>No se entiende la respuesta de Google.</translation>
+    </message>
+    <message>
+        <location filename="../src/sync.cpp" line="1139"/>
+        <source>That was another account: %1</source>
+        <translation>Esa era otra cuenta: %1</translation>
     </message>
 </context>
 <context>

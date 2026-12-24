@@ -11,7 +11,7 @@ Window {
     readonly property bool compact: width < 760 // the views are below, and the calendars come from the side
     readonly property int sideWidth: compact ? 0 : 232
     readonly property bool seen: visible && visibility !== Window.Minimized
-    readonly property bool sheetOpen: [event, account, calendar, conflict, preferences, files, search, question, picker, drawer].some(s => s.open)
+    readonly property bool sheetOpen: [event, account, google, calendar, conflict, preferences, files, search, question, picker, drawer].some(s => s.open)
 
     property string view: "month"
     property string day: mirror.today // the chosen one, and the views are around it
@@ -31,7 +31,9 @@ Window {
         for (const one of state.conflicts ?? [])
             out.push({ text: qsTr("%1 was changed here and on the server.").arg(Say.name(one.mine.title || one.theirs.title)), actions: [{ name: qsTr("Compare"), act: () => conflict.show(one) }] });
         for (const one of (state.accounts ?? []).filter(a => a.state === "password"))
-            out.push({ text: one.name + ": " + (one.problem || qsTr("The server doesn't accept this name and password.")), actions: [{ name: qsTr("Type the password"), act: () => account.show("password", one) }] });
+            out.push({ text: one.name + ": " + (one.problem || qsTr("The server doesn't accept this name and password.")), actions: [{ name: one.kind === "google" ? qsTr("Sign in again") : qsTr("Type the password"), act: () => password(one) }] });
+        for (const one of (state.accounts ?? []).filter(a => a.page))
+            out.push({ text: one.name + ": " + one.problem, actions: [{ name: qsTr("Open its page"), act: () => mirror.visit(one.page) }, { name: qsTr("Try again"), act: act("SyncNow", []) }] });
         for (const one of state.refused ?? [])
             out.push({ text: qsTr("The server didn't accept %1. %2").arg(Say.name(one.title)).arg(one.problem), actions: [{ name: qsTr("Try again"), act: act("Retry", [one.id]) }] });
         for (const one of (state.notices ?? []).filter(n => n.kind !== "refused" || !(state.refused ?? []).length))
@@ -175,12 +177,12 @@ Window {
     }
 
     // ---- Calendars
-    function password(one) { account.show("password", one); }
+    function password(one) { one.kind === "google" ? google.show(one) : account.show("password", one); }
     function compare(id) { const one = (state.conflicts ?? []).find(c => c.id === id); if (one) conflict.show(one); }
     function saveFile(id) { files.save(id); }
     function loadFile(id) { files.load(id); }
     function addMenu(at) {
-        menu([{ name: qsTr("New calendar here"), glyph: "calendar-add-on", act: () => calendar.show(null) }, { name: qsTr("Account of a server"), glyph: "cloud", act: () => account.show("dav") },
+        menu([{ name: qsTr("New calendar here"), glyph: "calendar-add-on", act: () => calendar.show(null) }, { name: "Google Calendar", glyph: "calendar-month", line: true, act: () => google.show(null) }, { name: qsTr("Account of a server"), glyph: "cloud", act: () => account.show("dav") },
             { name: qsTr("Calendar from an address"), glyph: "rss-feed", act: () => account.show("ics") }, { name: qsTr("Import a file"), glyph: "download", line: true, act: () => loadFile("") }], at);
     }
     function calendarMenu(one, at) {
@@ -190,11 +192,11 @@ Window {
                 : [{ name: qsTr("Delete"), glyph: "delete", danger: true, line: true, off: !own && !gone, act: () => ask(qsTr("Delete %1").arg(Say.name(one.name)), one.events ? qsTr("It has %n event(s). A copy of everything is made before.", "", one.events) : "", [{ name: qsTr("Delete it"), glyph: "delete", danger: true, act: () => mirror.act("RemoveCalendar", [one.id]) }], "delete") }])], at);
     }
     function accountMenu(one, at) {
-        menu([{ name: qsTr("Synchronize now"), glyph: "sync", act: () => mirror.act("SyncNow") }, ...(one.kind === "dav" ? [{ name: qsTr("Change the password"), glyph: "key", act: () => password(one) }] : []),
+        menu([{ name: qsTr("Synchronize now"), glyph: "sync", act: () => mirror.act("SyncNow") }, ...(one.kind === "dav" ? [{ name: qsTr("Change the password"), glyph: "key", act: () => password(one) }] : one.kind === "google" ? [{ name: one.looks ? qsTr("Allow changes") : qsTr("Sign in again"), glyph: "key", act: () => password(one) }] : []),
             { name: qsTr("Take away"), glyph: "delete", danger: true, line: true, act: () => dropAccount(one) }], at);
     }
     function dropAccount(one) {
-        ask(qsTr("Take %1 away").arg(Say.name(one.name)), (one.unsent ? qsTr("%n change(s) didn't get to the server yet, and would be lost.", "", one.unsent) + " " : "") + qsTr("Its events and its password leave this computer. On the server nothing changes."), [{ name: qsTr("Take it away"), glyph: "delete", danger: true, act: () => mirror.act("RemoveAccount", [one.id]) }], one.unsent ? "warning" : "delete");
+        ask(qsTr("Take %1 away").arg(Say.name(one.name)), (one.unsent ? qsTr("%n change(s) didn't get to the server yet, and would be lost.", "", one.unsent) + " " : "") + (one.kind === "google" ? qsTr("Its events leave this computer, and the permission is given back to Google. In your account there nothing changes.") : qsTr("Its events and its password leave this computer. On the server nothing changes.")), [{ name: qsTr("Take it away"), glyph: "delete", danger: true, act: () => mirror.act("RemoveAccount", [one.id]) }], one.unsent ? "warning" : "delete");
     }
 
     Component.onCompleted: { Theme.pace = mirror.pace; Say.mirror = mirror; mirror.holidays = extras.holidays; mirror.tasks = extras.tasks; mirror.refreshTasks(); need(); tick(); }
@@ -438,6 +440,7 @@ Window {
     EventSheet { id: event; app: window; z: 10 }
     CalendarSheet { id: calendar; app: window; z: 10 }
     AccountSheet { id: account; app: window; z: 10 }
+    GoogleSheet { id: google; app: window; z: 10 }
     ConflictSheet { id: conflict; app: window; z: 10 }
     PreferencesSheet { id: preferences; app: window; z: 10 }
     ImportSheet { id: files; app: window; z: 10 }

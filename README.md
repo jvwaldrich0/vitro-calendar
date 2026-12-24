@@ -19,8 +19,8 @@ Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro). It works with
 
 - **Month, week, day and agenda.** Drag an event to another day or hour, pull its end, or draw a new one on the hours.
 - **Repetitions** changed as you mean it: *only this one*, *this one and the next ones*, *all of them*.
-- **CalDAV**: Nextcloud, Fastmail, iCloud, Radicale and others. It works offline, and sends the changes when the server is back.
-- **Read-only calendars** from an `.ics` address, like the ones for holidays, for a team, or [Google Calendar](#google-calendar).
+- **[Google Calendar](#google-calendar)** in both directions, and **CalDAV**: Nextcloud, Fastmail, iCloud, Radicale and others. It works offline, and sends the changes when the server is back.
+- **Read-only calendars** from an `.ics` address, like the ones for holidays, or for a team.
 - **Reminders** with this window closed too, with *Join* for online meetings and *Remind in 10 minutes*.
 - **Undo** for every change, with `Ctrl+Z`.
 - Holidays of your country, tasks of [Vitro Tasks](https://github.com/jvwaldrich0/vitro-tasks) on their day, search, time zones, import and export.
@@ -49,12 +49,18 @@ A small service of your user, `vitro-calendard`, keeps the events and talks to t
 
 ### Google Calendar
 
-Google only lets programs with a registered application into an account, and this one has none. What works is to read:
+Google only lets in programs that are registered. This one comes without a registration, so it uses yours: a client ID, which is free and takes some minutes, once.
 
-1. On the site of Google Calendar: *Settings*, choose the calendar on the left, *Integrate calendar*, copy the **Secret address in iCal format**.
-2. Here: *+ Calendar → Calendar from an address*.
+1. [Make it at Google](https://console.cloud.google.com/auth/overview/personal), of the type **Desktop app**, and download its JSON file. *Personal mode* is for an app that only your own account uses, and has no other limits.
+2. In the same project, enable the [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com), for the list of your calendars, and the [CalDAV API](https://console.cloud.google.com/apis/library/caldav.googleapis.com), for their events.
+3. Here: *+ Calendar → Google Calendar → Choose the file*. Your browser opens, and you allow it there.
 
-That address is like a password: whoever has it can read the calendar. It is kept in the keyring. Google can take hours to show a change there.
+All your calendars come with their names and colors, and the ones that you can only read stay that way. The sign-in and the client ID are only in the keyring; the file isn't needed after that.
+
+- **Asked to sign in again every week?** Google ends the sign-in after 7 days when the project is of the type *External* and still *Testing*. In *Google Auth Platform → Audience*, choose *Publish app*, or use a project in Personal mode. What you change in the meantime waits, and isn't lost.
+- **An account of a company** can be refused by its administrator. Then choose *Only to read* while the browser is open.
+- Taking the account away gives the permission back to Google.
+- Without any registration there is still the *secret address in iCal format*, in the settings of each calendar at Google: use it as *Calendar from an address*. It is read-only, and Google can take hours to show a change there.
 
 ## Your data
 
@@ -91,7 +97,7 @@ Memory is PSS, where what is shared with other programs is divided among them. T
 
 ## Not here
 
-Answering invitations, sharing calendars, finding a free hour, attachments, the weather, an account of Google, Microsoft or the desktop (Akonadi, GNOME Online Accounts), printing, and more than one time zone beside the hours. Merkuro and GNOME Calendar have some of these. Repetitions in a way that the form doesn't have are shown right, and can only be replaced.
+Answering invitations, sharing calendars, finding a free hour, attachments, the weather, an account of Microsoft or of the desktop (Akonadi, GNOME Online Accounts), printing, and more than one time zone beside the hours. Merkuro and GNOME Calendar have some of these. Repetitions in a way that the form doesn't have are shown right, and can only be replaced.
 
 ## Install
 
@@ -130,11 +136,12 @@ Early, and developed on one machine: Arch Linux, Plasma 6.7, Qt 6.12.
 
 - The repetitions were compared with another implementation (python-dateutil) in thousands of made-up rules, and the tests go through daylight saving, leap days, moved and missing days, unknown time zones and far years, in three locales and five time zones.
 - Synchronization was tested against a real server (Radicale, with TLS and a real keyring) and against one made to misbehave: slow, failing at any request, with garbage, redirects, a lost history or an empty list.
+- Google Calendar was tested **only against an imitation of it**: signing in, tokens that end or are taken back, too many requests, a switched-off API, and all the failures above. It follows Google's documentation, which says little about its CalDAV.
 - The service was killed at any moment, and had its files damaged and its disk full. The tests also passed with the address and undefined behaviour checks of the compiler.
 - Tested on X11 and on Wayland (KWin), in virtual screens.
-- Not tried: **the servers of Nextcloud, Fastmail, iCloud and Google themselves**, KWallet with a real login, a real graphics card, a screen reader.
+- Not tried: **a real Google account, and the servers of Nextcloud, Fastmail and iCloud**, KWallet with a real login, a real graphics card, a screen reader.
 
-The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target tst_dates tst_store tst_sync tst_board && ctest --test-dir build`. They show nothing and stay on this computer.
+The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target tst_dates tst_store tst_sync tst_google tst_board && ctest --test-dir build`. They show nothing and stay on this computer.
 
 ## License
 

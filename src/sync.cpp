@@ -5,6 +5,8 @@
 
 #include <QCryptographicHash>
 #include <QCoreApplication>
+#include <QFile>
+#include <QJsonDocument>
 #include <QPointer>
 #include <QRandomGenerator>
 #include <QThreadPool>
@@ -60,11 +62,12 @@ QString colorOf(const QString &given, qsizetype place)
 }
 }
 
-Sync::Sync(Store *store, Clock *clock, Secrets *secrets, QObject *parent)
+Sync::Sync(Store *store, Clock *clock, Secrets *secrets, const Google::Places &places, QObject *parent)
     : QObject(parent)
     , m_store(store)
     , m_clock(clock)
     , m_secrets(secrets)
+    , m_google(places)
 {
     connect(store, &Store::itemsChanged, this, [this](const QList<qint64> &) {
         if (!m_mine)
@@ -74,6 +77,7 @@ Sync::Sync(Store *store, Clock *clock, Secrets *secrets, QObject *parent)
 
 Sync::~Sync()
 {
+    m_sign = {};
     m_adding.clear();
     m_runs.clear();
 }
@@ -171,7 +175,9 @@ void Sync::begin(const QString &id)
         return;
     run.again = false;
     run.wait = run.code = 0;
+    run.off = false;
     run.problem.clear();
+    run.before = run.status;
     run.status.state = u"syncing"_s;
     run.task = account->kind == "ics"_L1 ? feed(id) : whole(id);
     run.task.start();
@@ -187,7 +193,7 @@ void Sync::finish(const QString &id, bool ok)
     const qint64 boot = m_clock->boot();
     if (ok) {
         run.failures = 0;
-        run.status = {u"fine"_s, {}, m_clock->wall()};
+        run.status = {u"fine"_s, {}, m_clock->wall(), {}};
         const qint64 every = account->kind == "ics"_L1 ? EveryFeed : Every;
         run.next = boot + every + QRandomGenerator::global()->bounded(every / 10); // not all of them at once
         if (run.again && ++run.laps <= 5) // a server that never agrees isn't asked for ever
@@ -199,10 +205,15 @@ void Sync::finish(const QString &id, bool ok)
             m_store->setMeta(u"synced/"_s + id, QString::number(run.status.last));
             save();
         }
+    } else if (run.code == 401 && account->kind == "google"_L1 && boot - run.asked > Minute) { // what lets it in lasts an hour, or less
+        run.until = 0;
+        run.status = run.before;
+        run.next = boot + Second;
     } else {
         ++run.failures;
         run.status.state = run.code == 401 ? u"password"_s : run.code == 0 ? u"offline"_s : u"error"_s;
         run.status.problem = run.problem;
+        run.status.page = run.off ? run.project : QString();
         // an account can be closed after many wrong passwords
         const qint64 wait = run.code == 401 ? Longest : qMin(Longest, Minute << qMin(run.failures - 1, 6));
         run.next = boot + qMax(wait, run.wait * Second);
@@ -215,6 +226,7 @@ bool Sync::failed(Run &run, const Dav::Answer &answer)
     if (answer.ok())
         return false;
     run.code = answer.code;
+    run.off = answer.off;
     run.problem = answer.problem;
     run.wait = qMax(run.wait, answer.wait);
     return true;
@@ -240,7 +252,13 @@ QUrl Sync::server(const QString &id) const
 Task<bool> Sync::whole(QString id)
 {
     Run &run = m_runs[id];
-    if (!run.ready) {
+    const bool google = m_store->account(id)->kind == "google"_L1;
+    if (google) {
+        if (!co_await enter(id)) {
+            finish(id, false);
+            co_return false;
+        }
+    } else if (!run.ready) {
         const auto [password, problem] = co_await Reply<QString, QString>([&](auto then) { m_secrets->read(id, then); });
         const Account *account = m_store->account(id);
         if (!account || !problem.isEmpty() || password.isEmpty()) {
@@ -253,13 +271,37 @@ Task<bool> Sync::whole(QString id)
         run.dav->setServer(QUrl(account->home), account->user, password, account->plain);
         run.ready = true;
     }
-    const auto [found, answer] = co_await Reply<QList<Dav::File>, Dav::Answer>([&](auto then) { run.dav->folders(m_store->account(id)->home, then); });
+    auto [found, answer] = co_await Reply<QList<Dav::File>, Dav::Answer>([&](auto then) {
+        if (google)
+            m_google.calendars(run.access, [then](const QList<Dav::File> &all, const QString &, const Dav::Answer &answer) { then(all, answer); });
+        else
+            run.dav->folders(m_store->account(id)->home, then);
+    });
     if (failed(run, answer)) {
         if (answer.code == 401)
             run.ready = false; // the password is read again the next time
         finish(id, false);
         co_return false;
     }
+    bool fine = true;
+    QSet<QString> shut; // it is on the list, but its events can't be read
+    if (google) // the list doesn't say if something changed in them
+        for (Dav::File &one : found) {
+            const auto [is, what] = co_await Reply<Dav::File, Dav::Answer>([&](auto then) { run.dav->folder(QUrl(one.href), then); });
+            one.syncToken = is.syncToken;
+            one.changeTag = is.changeTag;
+            if (what.ok())
+                continue;
+            shut << one.href;
+            if (what.sure() && what.code != 401)
+                continue; // it has none for other programs
+            failed(run, what);
+            fine = false;
+            if (run.stop()) {
+                finish(id, false);
+                co_return false;
+            }
+        }
 
     // which calendars there are
     m_store->begin();
@@ -272,17 +314,26 @@ Task<bool> Sync::whole(QString id)
     QList<Work> work;
     for (const Dav::File &one : found) {
         const bool fresh = !known.contains(path(QUrl(one.href)));
+        if (fresh && shut.contains(one.href))
+            continue;
         Folder folder = known.take(path(QUrl(one.href)));
         const Folder before = folder;
         if (fresh)
             folder = {QUuid::createUuid().toString(QUuid::Id128).left(12), id, {}, colorOf(one.color, m_store->folders().size()), u"dav"_s, one.href};
         folder.name = one.name.isEmpty() ? QUrl(one.href).path().section(u'/', -1, -1, QString::SectionSkipEmpty) : one.name.left(100);
-        folder.readOnly = !one.writable;
+        folder.readOnly = !one.writable || !run.writes;
+        if (fresh)
+            folder.hidden = !one.shown;
+        if (const QString key = u"color/"_s + folder.id; !one.color.isEmpty() && m_store->meta(key) != one.color) { // it was changed there; until then the one that was chosen here stays
+            folder.color = colorOf(one.color, 0);
+            m_store->setMeta(key, one.color);
+        }
         if (folder.state == "gone"_L1)
             folder.state.clear();
-        if (fresh || folder.name != before.name || folder.readOnly != before.readOnly || folder.state != before.state)
+        if (fresh || folder.name != before.name || folder.readOnly != before.readOnly || folder.state != before.state || folder.color != before.color)
             m_store->save(folder);
-        work << Work{folder.id, one.syncToken, one.changeTag};
+        if (!shut.contains(one.href))
+            work << Work{folder.id, one.syncToken, one.changeTag};
     }
     for (Folder folder : std::as_const(known)) // what we have of it stays: it can be a mistake, and there can be changes that the server never saw
         if (folder.state != "gone"_L1) {
@@ -290,22 +341,67 @@ Task<bool> Sync::whole(QString id)
             m_store->save(folder);
             told(u"folder"_s, {{u"name"_s, folder.name}});
         }
-    bool ok = written(run, save());
+    if (!written(run, save())) {
+        finish(id, false);
+        co_return false;
+    }
 
     for (const Work &one : std::as_const(work)) {
-        if (!ok)
-            break;
         // first what was changed here, as nothing is lost by it: the server says no when it has another change
         const bool pushed = co_await push(id, one.folder);
-        if (!pushed && (run.code == 0 || run.code == 401 || run.code == 429 || run.code == 503)) {
-            ok = false;
+        if (!pushed && run.stop()) {
+            fine = false;
             break;
         }
         const bool pulled = co_await pull(id, one.folder, one.token, one.tag);
-        ok = pushed && pulled;
+        fine = fine && pushed && pulled;
+        if (!pulled && run.stop())
+            break; // else only this one has a problem
     }
-    finish(id, ok);
-    co_return ok;
+    finish(id, fine);
+    co_return fine;
+}
+
+// Lets this program in at Google for an hour, with what the person allowed once.
+Task<bool> Sync::enter(QString id)
+{
+    Run &run = m_runs[id];
+    if (!run.access.isEmpty() && m_clock->boot() < run.until)
+        co_return true;
+    run.asked = m_clock->boot();
+    const auto [kept, problem] = co_await Reply<QString, QString>([&](auto then) { m_secrets->read(id, then); });
+    const QJsonObject all = QJsonDocument::fromJson(kept.toUtf8()).object();
+    const QString token = all.value("token"_L1).toString();
+    if (!problem.isEmpty() || token.isEmpty()) {
+        run.code = 401;
+        run.problem = problem.isEmpty() ? tr("The sign-in isn't in the keyring any more. Sign in again.") : problem;
+        co_return false;
+    }
+    const auto [grant] = co_await Reply<Google::Grant>([&](auto then) { m_google.refresh({all.value("client"_L1).toString(), all.value("secret"_L1).toString(), {}}, token, then); });
+    if (failed(run, grant.answer))
+        co_return false;
+    if (!grant.refresh.isEmpty() && grant.refresh != token) { // it gave another one for the next time
+        QJsonObject now = all;
+        now["token"_L1] = grant.refresh;
+        const Account *account = m_store->account(id);
+        const auto [refused] = co_await Reply<QString>([&](auto then) { m_secrets->write(id, u"Vitro Calendar: "_s + (account ? account->name : QString()), QString::fromUtf8(QJsonDocument(now).toJson(QJsonDocument::Compact)), then); });
+        if (!refused.isEmpty())
+            qWarning("The keyring didn't take the new sign-in: %s", qPrintable(refused));
+    }
+    run.access = grant.access;
+    run.writes = grant.writes && !all.value("look"_L1).toBool();
+    run.project = Google::enable(all.value("client"_L1).toString()).toString();
+    run.until = run.asked + qMax(0, grant.lasts - 60) * Second;
+    run.dav = std::make_unique<Dav>(Dav::Calendars);
+    run.dav->setToken(m_google.home(), run.access, &Google::judge);
+    co_return true;
+}
+
+bool Sync::atGoogle(const QString &id) const
+{
+    const Folder *folder = m_store->folder(id);
+    const Account *account = folder ? m_store->account(folder->account) : nullptr;
+    return account && account->kind == "google"_L1;
 }
 
 Task<bool> Sync::push(QString account, QString folder)
@@ -313,27 +409,31 @@ Task<bool> Sync::push(QString account, QString folder)
     Run &run = m_runs[account];
     bool ok = true;
     const Folder *is = m_store->folder(folder);
+    const bool google = atGoogle(folder); // it knows If-Match, but no other condition, and writes events in its own way
     const QList<qint64> waiting = is && !is->readOnly ? m_store->waiting(folder) : QList<qint64>();
     for (const qint64 id : waiting) {
         Item item = m_store->item(id);
         if (!item.id || !item.dirty || !item.theirs.isEmpty())
             continue;
-        const QString name = item.href.isEmpty() ? path(server(folder).resolved(QUrl(fileName(item.uid)))) : item.href;
+        const QString name = item.href.isEmpty() ? path(server(folder).resolved(QUrl(google ? QString::fromLatin1(QUrl::toPercentEncoding(item.uid)) + u".ics"_s : fileName(item.uid)))) : item.href;
         const QUrl url = server(folder).resolved(QUrl(name));
         QList<QPair<QByteArray, QByteArray>> headers;
-        const bool strong = !item.tag.isEmpty() && !item.tag.startsWith("W/"_L1);
-        if (!item.href.isEmpty() && !strong) {
+        bool strong = !item.tag.isEmpty() && !item.tag.startsWith("W/"_L1);
+        if (!strong && (!item.href.isEmpty() || (google && !item.gone))) {
             // a server without tags: look before writing over it
+            const bool fresh = item.href.isEmpty();
             if (!co_await look(account, id, name)) {
                 ok = false;
                 break;
             }
             item = m_store->item(id);
-            if (!item.dirty || !item.theirs.isEmpty() || item.href.isEmpty())
+            if (!item.dirty || !item.theirs.isEmpty() || (!fresh && item.href.isEmpty()))
                 continue;
-        } else if (strong) {
+            strong = google && !item.tag.isEmpty() && !item.tag.startsWith("W/"_L1);
+        }
+        if (strong) {
             headers.emplaceBack("If-Match", item.tag.toLatin1());
-        } else if (!item.gone) {
+        } else if (!item.gone && item.href.isEmpty() && !google) {
             headers.emplaceBack("If-None-Match", "*");
         }
         if (!item.gone)
@@ -353,7 +453,7 @@ Task<bool> Sync::push(QString account, QString folder)
             ok = written(run, save()) && ok;
         } else if (!item.gone && answer.ok()) {
             sent(id, item.rev, item.ics, name, answer.tag);
-            if (answer.tag.isEmpty() && !co_await look(account, id, name)) // the server changed something in it, or doesn't say
+            if ((answer.tag.isEmpty() || google) && !co_await look(account, id, name)) // the server changed something in it, or doesn't say
                 ok = false;
         } else if (answer.code == 412 || (answer.code == 404 && !item.tag.isEmpty()) || answer.code == 409) {
             const bool seen = co_await look(account, id, name);
@@ -364,13 +464,14 @@ Task<bool> Sync::push(QString account, QString folder)
                 refuse(id, item.rev, answer.problem);
             else if (now.dirty && now.theirs.isEmpty())
                 run.again = true; // with what it knows now
-        } else if (answer.sure()) {
+        } else if (answer.sure() || (answer.denied && ++run.denied[id] >= 3)) { // the calendar can be read, so it is about this one
+            run.denied.remove(id);
             refuse(id, item.rev, answer.problem);
         } else {
             failed(run, answer);
             ok = false;
         }
-        if (!ok && (run.code == 0 || run.code == 401 || run.code == 429 || run.code == 503))
+        if (!ok && run.stop())
             break;
     }
     co_return ok;
@@ -425,7 +526,7 @@ Task<bool> Sync::pull(QString account, QString id, QString token, QString tag)
             }
             if (!next.isEmpty())
                 token = next;
-        } else if (!answer.sure()) {
+        } else if (!answer.sure() && !(answer.denied && run.failures >= 2)) {
             failed(run, answer);
             co_return false;
         } // else it has forgotten this token: all of it, from the start
@@ -542,6 +643,9 @@ void Sync::take(const QString &folder, const QString &href, const QByteArray &ic
         for (const Item &one : same)
             if (one.href.isEmpty())
                 item = one; // made here, and the answer to it was lost
+        if (!item.id && atGoogle(folder))
+            for (const Item &one : same)
+                item = one; // it has each only once, and gave it another name
         item.href = href;
     }
     if (!item.id) {
@@ -930,13 +1034,135 @@ void Sync::setPassword(const QString &id, const QString &password, const std::fu
 
 bool Sync::remove(const QString &id)
 {
+    const Account *account = m_store->account(id);
+    const bool google = account && account->kind == "google"_L1;
     m_store->begin();
     m_store->dropAccount(id);
     m_store->setMeta(u"synced/"_s + id, {});
+    m_store->setMeta(u"look/"_s + id, {});
     if (!m_store->commit())
         return false;
     m_runs.erase(id);
-    m_secrets->remove(id);
+    if (google)
+        m_secrets->read(id, [this, id, self = QPointer(this)](const QString &kept, const QString &) {
+            if (!self)
+                return;
+            m_secrets->remove(id);
+            const QString token = QJsonDocument::fromJson(kept.toUtf8())["token"_L1].toString();
+            const auto done = [this](bool ok) {
+                if (ok)
+                    return;
+                m_store->begin();
+                told(u"revoke"_s, {});
+                m_store->commit();
+            };
+            token.isEmpty() ? done(false) : m_google.revoke(token, done);
+        });
+    else
+        m_secrets->remove(id);
     Q_EMIT changed();
     return true;
+}
+
+// ---- Signing in at Google
+
+void Sync::stand(const QString &state, const QString &problem, const QString &account)
+{
+    m_signing = {state, problem, account};
+    Q_EMIT changed();
+}
+
+void Sync::signIn(const QJsonObject &fields, const std::function<void(const QString &, const QString &)> &then)
+{
+    stopSignIn();
+    m_sign = sign(fields, then);
+    m_sign.start();
+}
+
+void Sync::stopSignIn()
+{
+    m_google.stop();
+    m_sign = {};
+    stand({});
+}
+
+Task<bool> Sync::sign(QJsonObject fields, std::function<void(const QString &, const QString &)> then)
+{
+    const QString again = fields.value("account"_L1).toString();
+    Google::Client client{fields.value("client"_L1).toString().trimmed(), fields.value("secret"_L1).toString().trimmed(), {}};
+    if (const QString name = fields.value("file"_L1).toString(); !name.isEmpty()) {
+        QFile file(name);
+        client = file.open(QFile::ReadOnly) ? Google::Client::read(file.read(100'000)) : Google::Client{{}, {}, file.errorString()};
+    } else if (client.id.isEmpty() && !again.isEmpty()) {
+        const auto [kept, problem] = co_await Reply<QString, QString>([&](auto then) { m_secrets->read(again, then); });
+        const QJsonDocument all = QJsonDocument::fromJson(kept.toUtf8());
+        client = {all["client"_L1].toString(), all["secret"_L1].toString(), problem};
+    }
+    if (client.problem.isEmpty() && client.id.isEmpty())
+        client.problem = tr("The client ID is missing.");
+    const Account *known = again.isEmpty() ? nullptr : m_store->account(again);
+    const QString user = known ? known->user : QString();
+    const bool look = fields.value("look"_L1).toBool();
+    if (!client.problem.isEmpty()) {
+        then({}, client.problem);
+        co_return false;
+    }
+    const auto [grant] = co_await Reply<Google::Grant>([&](auto got) {
+        const QUrl url = m_google.begin(client, user, look, [this, got](const Google::Grant &grant) { got(grant); });
+        if (url.isEmpty()) {
+            Google::Grant none;
+            none.answer.problem = tr("This computer doesn't let the browser answer.");
+            QMetaObject::invokeMethod(this, [got, none] { got(none); }, Qt::QueuedConnection);
+        }
+        stand(u"waiting"_s);
+        then(QString::fromLatin1(url.toEncoded()), {});
+    });
+    if (!grant.answer.ok()) {
+        stand(u"failed"_s, grant.answer.problem);
+        co_return false;
+    }
+    stand(u"working"_s);
+    const auto [found, who, answer] = co_await Reply<QList<Dav::File>, QString, Dav::Answer>([&](auto then) { m_google.calendars(grant.access, then); });
+    QString problem = answer.problem;
+    if (answer.ok() && who.isEmpty())
+        problem = tr("The answer of Google can't be understood.");
+    Account account{QUuid::createUuid().toString(QUuid::Id128).left(12), u"google"_s, who, u"https://calendar.google.com/"_s, who, m_google.home().toString(), false, {}};
+    if (problem.isEmpty()) {
+        const QList<Account> all = m_store->accounts();
+        for (const Account &one : all)
+            if (one.kind == "google"_L1 && one.user == who && again.isEmpty())
+                account = one; // it is here already: signed in again
+        if (!again.isEmpty()) {
+            if (const Account *is = m_store->account(again); is && is->user == who)
+                account = *is;
+            else
+                problem = tr("That was another account: %1").arg(who);
+        }
+    }
+    if (problem.isEmpty()) {
+        const QString kept = QString::fromUtf8(QJsonDocument(QJsonObject{{u"client"_s, client.id}, {u"secret"_s, client.secret}, {u"token"_s, grant.refresh}, {u"look"_s, !grant.writes}}).toJson(QJsonDocument::Compact));
+        const auto [refused] = co_await Reply<QString>([&](auto then) { m_secrets->write(account.id, u"Vitro Calendar: "_s + account.name, kept, then); });
+        problem = refused;
+    }
+    if (problem.isEmpty()) {
+        m_store->begin();
+        m_store->save(account);
+        m_store->setMeta(u"look/"_s + account.id, grant.writes ? QString() : u"1"_s);
+        if (!m_store->commit()) {
+            problem = m_store->problem();
+            if (!m_store->account(account.id))
+                m_secrets->remove(account.id);
+        }
+    }
+    if (!problem.isEmpty()) {
+        stand(u"failed"_s, problem);
+        co_return false;
+    }
+    Run &run = m_runs[account.id];
+    run.task = {};
+    run.access.clear();
+    run.until = 0;
+    stand(u"done"_s, {}, account.id);
+    now(account.id);
+    co_return true;
 }

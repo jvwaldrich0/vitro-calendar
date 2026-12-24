@@ -71,6 +71,7 @@ QtObject {
             back: qsTr("%1 was deleted here, but changed on the server after that. It is back.").arg(name(one.title)),
             kept: qsTr("%1 was deleted on the server, but changed here. It was kept, and goes back to the server.").arg(name(one.title)),
             refused: qsTr("The server didn't accept %1. %2").arg(name(one.title)).arg(one.problem ?? ""),
+            revoke: qsTr("The Google account left this computer, but Google couldn't be told. You can take the permission back yourself, at myaccount.google.com/connections."),
             folder: qsTr("The calendar %1 isn't on the server any more. What it had was kept here.").arg(name(one.name)) })[one.kind] ?? "";
     }
 }

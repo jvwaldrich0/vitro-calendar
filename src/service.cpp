@@ -28,17 +28,18 @@ QString text(const T &json)
 }
 }
 
-Service::Service(Store *store, Clock *clock, Secrets *secrets, Teller *teller, QObject *parent)
+Service::Service(Store *store, Clock *clock, Secrets *secrets, Teller *teller, const Google::Places &places, QObject *parent)
     : QObject(parent)
     , m_store(store)
     , m_clock(clock)
     , m_keeper(store, clock)
-    , m_sync(store, clock, secrets)
+    , m_sync(store, clock, secrets, places)
     , m_bell(store, clock, teller)
 {
     connect(clock, &Clock::woke, this, &Service::woke);
     connect(store, &Store::changed, this, &Service::tell);
     connect(&m_sync, &Sync::changed, this, &Service::tell);
+    connect(&m_sync, &Sync::changed, this, &Service::network); // perhaps there is an account now
     connect(teller, &Teller::back, this, &Service::tell);
     if (auto *notifier = qobject_cast<Notifier *>(teller))
         connect(notifier, &Notifier::wanted, this, &Service::Show);
@@ -127,7 +128,7 @@ QString Service::State() const
     for (const Account &one : all) {
         const Sync::Status status = m_sync.status(one.id);
         accounts << QJsonObject{{u"id"_s, one.id}, {u"kind"_s, one.kind}, {u"name"_s, one.name}, {u"user"_s, one.user}, {u"host"_s, one.kind == "ics"_L1 ? one.url : QUrl(one.url).host()}, {u"plain"_s, one.plain}, {u"mark"_s, QString::fromLatin1(one.mark)},
-                                {u"state"_s, status.state}, {u"problem"_s, status.problem}, {u"last"_s, status.last}, {u"unsent"_s, m_store->unsent(one.id)}};
+                                {u"state"_s, status.state}, {u"problem"_s, status.problem}, {u"page"_s, status.page}, {u"looks"_s, !m_store->meta(u"look/"_s + one.id).isEmpty()}, {u"last"_s, status.last}, {u"unsent"_s, m_store->unsent(one.id)}};
     }
     const QList<Store::Notice> told = m_store->notices();
     for (const Store::Notice &one : told) {
@@ -137,7 +138,8 @@ QString Service::State() const
         row.insert(u"at"_s, one.at);
         notices << row;
     }
-    return text(QJsonObject{{u"calendars"_s, m_keeper.calendars()}, {u"accounts"_s, accounts}, {u"conflicts"_s, m_keeper.conflicts()}, {u"refused"_s, m_keeper.refused()}, {u"notices"_s, notices}, {u"settings"_s, m_keeper.settings()}, {u"zone"_s, QString::fromUtf8(m_clock->zone().id())}, {u"version"_s, QStringLiteral(APP_VERSION)}});
+    const Sync::Signing signing = m_sync.signing();
+    return text(QJsonObject{{u"calendars"_s, m_keeper.calendars()}, {u"accounts"_s, accounts}, {u"signIn"_s, QJsonObject{{u"state"_s, signing.state}, {u"problem"_s, signing.problem}, {u"account"_s, signing.account}}}, {u"conflicts"_s, m_keeper.conflicts()}, {u"refused"_s, m_keeper.refused()}, {u"notices"_s, notices}, {u"settings"_s, m_keeper.settings()}, {u"zone"_s, QString::fromUtf8(m_clock->zone().id())}, {u"version"_s, QStringLiteral(APP_VERSION)}});
 }
 
 QString Service::Events(const QString &from, const QString &to) const
@@ -203,8 +205,7 @@ QString Service::slow(const Work &work)
 QString Service::AddAccount(const QString &fields)
 {
     return slow([&](const auto &then) {
-        m_sync.add(object(fields), [this, then](const QString &id, const QString &problem, const QString &kind) {
-            network();
+        m_sync.add(object(fields), [then](const QString &id, const QString &problem, const QString &kind) {
             then(text(QJsonObject{{u"id"_s, id}, {u"problem"_s, problem}, {u"kind"_s, kind}}));
         });
     });
@@ -213,6 +214,16 @@ QString Service::AddAccount(const QString &fields)
 QString Service::SetPassword(const QString &account, const QString &password)
 {
     return slow([&](const auto &then) { m_sync.setPassword(account, password, [then](const QString &problem) { then(text(QJsonObject{{u"problem"_s, problem}})); }); });
+}
+
+QString Service::SignIn(const QString &fields)
+{
+    return slow([&](const auto &then) { m_sync.signIn(object(fields), [then](const QString &url, const QString &problem) { then(text(QJsonObject{{u"url"_s, url}, {u"problem"_s, problem}})); }); });
+}
+
+void Service::StopSignIn()
+{
+    m_sync.stopSignIn();
 }
 
 void Service::RemoveAccount(const QString &id)

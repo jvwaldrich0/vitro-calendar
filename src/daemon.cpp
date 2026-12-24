@@ -55,7 +55,12 @@ int main(int argc, char *argv[])
     }
     Keyring keyring;
     Notifier notifier;
+#ifdef FAKE_GOOGLE // only in the program of the tests, which isn't installed
+    const QString at = QStringLiteral(FAKE_GOOGLE);
+    Service service(&store, &clock, &keyring, &notifier, {at + u"/auth"_s, at + u"/token"_s, at + u"/revoke"_s, at + u"/list"_s, at + u"/caldav/v2/"_s});
+#else
     Service service(&store, &clock, &keyring, &notifier);
+#endif
     if (!service.claim()) {
         qWarning("There is no session bus, or another program has the name " APP_ID);
         return 1;
