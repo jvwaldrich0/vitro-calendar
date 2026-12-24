@@ -24,6 +24,17 @@ Item {
     Behavior on shown { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } }
     onOpenChanged: if (open) (first ?? card).forceActiveFocus()
 
+    // what gets the keyboard has to be seen
+    readonly property Item typing: Window.activeFocusItem
+    onTypingChanged: {
+        for (let i = typing; i; i = i.parent)
+            if (i === column) {
+                const top = typing.mapToItem(column, 0, 0).y, bottom = top + typing.height;
+                body.contentY = Math.max(0, Math.min(body.contentHeight - body.height, Math.max(bottom + 12 - body.height, Math.min(body.contentY, top - 4))));
+                return;
+            }
+    }
+
     function dismiss() {
         if (!dismissable)
             return;
@@ -101,13 +112,16 @@ Item {
                 }
             }
         }
-        Column {
-            id: column
-            x: 20
-            y: 20 + head.height + 14
-            width: parent.width - 40
-            spacing: 10
+        Flickable {
+            id: body
+            anchors { fill: parent; leftMargin: 16; rightMargin: 8; topMargin: 20 + head.height + 10; bottomMargin: row.visibleChildren.length ? row.height + 32 : 16 }
+            contentHeight: column.height + 8
+            clip: contentHeight > height + 1
+            interactive: clip
+            boundsBehavior: Flickable.StopAtBounds
+            Column { id: column; x: 4; y: 4; width: body.width - 16; spacing: 10 }
         }
+        Thumb { list: body }
         Flow { // the last one is at the right, and what has no room goes below
             id: row
             anchors { left: parent.left; leftMargin: 20; right: parent.right; rightMargin: 20; bottom: parent.bottom; bottomMargin: 20 }

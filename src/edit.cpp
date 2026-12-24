@@ -13,11 +13,6 @@ using namespace Qt::StringLiterals;
 namespace
 {
 
-QString say(const char *text)
-{
-    return QCoreApplication::translate("Calendar", text);
-}
-
 Civil clockOf(Civil time)
 {
     return time - Days::of(time) * Day;
@@ -202,14 +197,14 @@ Rule ruleFrom(const QJsonObject &from, Civil start, bool whole, const Zone &zone
         else if (by == "nth"_L1 && nth < 5)
             rule.days = {{nth, weekday}};
         else if (!by.isEmpty() && by != "day"_L1)
-            *problem = say("This day can't be repeated that way.");
+            *problem = QCoreApplication::translate("Edit", "This day can't be repeated that way.");
     } else {
-        *problem = say("This repetition isn't understood.");
+        *problem = QCoreApplication::translate("Edit", "This repetition isn't understood.");
     }
     if (const QDate until = QDate::fromString(from.value("until"_L1).toString(), Qt::ISODate); until.isValid()) {
         const Civil end = Days::from(until.year(), until.month(), until.day()) * Day + Day - 1;
         if (end < start)
-            *problem = say("The repetition ends before the event starts.");
+            *problem = QCoreApplication::translate("Edit", "The repetition ends before the event starts.");
         rule.until = end;
         rule.untilText = whole ? dayKey(end) : zone.kind() == Zone::Floating ? stamp(end) : stampUtc(zone.moment(end, {}));
     } else if (const int count = from.value("count"_L1).toInt(); count > 0) {
@@ -275,7 +270,7 @@ struct Work { // a series, and which one of it is meant
         : series(ics)
     {
         if (!series.good() || !series.find(key, local, &shown)) {
-            *problem = say("This event isn't there any more.");
+            *problem = QCoreApplication::translate("Edit", "This event isn't there any more.");
             return;
         }
         index = shown.event;
@@ -334,7 +329,7 @@ Edit::Result changeAll(const QByteArray &ics, const QByteArray &key, const Wish 
     const QList<Event> &all = series.events();
     const bool onwards = std::any_of(all.begin(), all.end(), [](const Event &one) { return one.onwards; });
     if (onwards && (wish.timed || wish.repeat)) {
-        out.problem = say("Another program made this series change from one day on. Change only this one.");
+        out.problem = QCoreApplication::translate("Edit", "Another program made this series change from one day on. Change only this one.");
         return out;
     }
     setTexts(event, wish);
@@ -363,7 +358,7 @@ Edit::Result changeAll(const QByteArray &ics, const QByteArray &key, const Wish 
             for (Rule rule : master.rules) {
                 const bool clocks = !rule.hours.isEmpty() || !rule.minutes.isEmpty() || !rule.seconds.isEmpty() || rule.freq < Rule::Daily;
                 if (!wish.repeat && (!rule.good || (clocks && (clock != old || like.day)) || !adapt(rule, shown, wanted))) {
-                    out.problem = say("This repetition is too special to be moved as a whole. Change only this one.");
+                    out.problem = QCoreApplication::translate("Edit", "This repetition is too special to be moved as a whole. Change only this one.");
                     return out;
                 }
                 if (!rule.untilText.isEmpty())
@@ -383,7 +378,7 @@ Edit::Result changeAll(const QByteArray &ics, const QByteArray &key, const Wish 
             event.remove("RDATE");
             event.remove("EXDATE");
         } else if (wish.repeat->contains("other"_L1)) {
-            out.problem = say("This repetition isn't understood.");
+            out.problem = QCoreApplication::translate("Edit", "This repetition isn't understood.");
         } else {
             const Rule rule = ruleFrom(*wish.repeat, start, like.day, like.zone, &out.problem);
             event.lines << Line{"RRULE:" + rule.text()};
@@ -445,7 +440,7 @@ Edit::Result changeAll(const QByteArray &ics, const QByteArray &key, const Wish 
         if (!there || (wish.whole ? found.first != first : found.start != Zone::named(wish.zone).moment(wish.start, local))) {
             if (there || !wish.repeat) { // with another repetition this one may be gone, and that is what was asked for
                 out = {};
-                out.problem = say("This repetition is too special to be moved as a whole. Change only this one.");
+                out.problem = QCoreApplication::translate("Edit", "This repetition is too special to be moved as a whole. Change only this one.");
                 return out;
             }
         }
@@ -547,7 +542,8 @@ Wish Wish::read(const QJsonObject &from, const QTimeZone &local, QString *proble
     if (from.contains("start"_L1)) {
         wish.timed = true;
         wish.whole = from.value("allDay"_L1).toBool();
-        wish.zone = QTimeZone(from.value("zone"_L1).toString().toUtf8());
+        const QByteArray zone = from.value("zone"_L1).toString().toUtf8();
+        wish.zone = zone.isEmpty() ? local : QTimeZone(zone); // Qt takes an empty name for the zone of the system
         if (!wish.zone.isValid())
             wish.zone = local;
         const auto time = [&](QLatin1StringView name) {
@@ -555,7 +551,7 @@ Wish Wish::read(const QJsonObject &from, const QTimeZone &local, QString *proble
             const QDate date = QDate::fromString(text.left(10), Qt::ISODate);
             const QTime clock = wish.whole ? QTime(0, 0) : QTime::fromString(text.mid(11), text.size() > 16 ? u"HH:mm:ss"_s : u"HH:mm"_s);
             if (!date.isValid() || !clock.isValid() || date.year() < 1 || date.year() > 9999) {
-                *problem = say("The date or the time isn't right.");
+                *problem = QCoreApplication::translate("Edit", "The date or the time isn't right.");
                 return Civil(0);
             }
             return Days::from(date.year(), date.month(), date.day()) * Day + clock.msecsSinceStartOfDay() / 1000;
@@ -563,7 +559,7 @@ Wish Wish::read(const QJsonObject &from, const QTimeZone &local, QString *proble
         wish.start = time("start"_L1);
         wish.end = time("end"_L1);
         if (wish.end < wish.start)
-            *problem = say("It ends before it starts.");
+            *problem = QCoreApplication::translate("Edit", "It ends before it starts.");
     }
     if (from.contains("repeat"_L1))
         wish.repeat = from.value("repeat"_L1).toObject();
@@ -597,7 +593,7 @@ QByteArray Edit::withUid(const QByteArray &ics, const QString &uid)
 QByteArray Edit::create(const Wish &wish, const QTimeZone &local, qint64 now, QString *problem)
 {
     if (!wish.timed && problem->isEmpty())
-        *problem = say("The date or the time isn't right.");
+        *problem = QCoreApplication::translate("Edit", "The date or the time isn't right.");
     Part calendar{"VCALENDAR", {{"VERSION:2.0"}, {"PRODID:-//Vitro//Vitro Calendar " APP_VERSION "//EN"}}, {}};
     Part event{"VEVENT", {Line::text("UID", newUid()), {"DTSTAMP:" + stampUtc(now)}, {"CREATED:" + stampUtc(now)}, {"LAST-MODIFIED:" + stampUtc(now)}}, {}};
     Civil start = 0;
@@ -636,7 +632,7 @@ Edit::Result Edit::change(const QByteArray &ics, const QByteArray &key, Scope sc
     if (series.master() == &event && !series.repeats()) // there is only one
         return changeAll(ics, key, wish, local, now, force);
     if (wish.repeat) {
-        out.problem = say("One of a series can't have a repetition of its own.");
+        out.problem = QCoreApplication::translate("Edit", "One of a series can't have a repetition of its own.");
         return out;
     }
     Part calendar = series.calendar();
